@@ -7,7 +7,7 @@ import torch
 from sklearn.metrics import roc_auc_score
 
 from src import experiment as E
-from tests.test_train import D, D_IN, Fake, text_embeds, tiny_clip
+from test_train import D, D_IN, Fake, text_embeds, tiny_clip
 from src.train import make_model
 
 SMALL = dict(epochs=2, batch_size=4, lr_lora=1e-3, lr_new=3e-3, num_workers=0, ckpt_every=2, log_every=1,

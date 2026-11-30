@@ -1,0 +1,134 @@
+{
+ "milestone": "M9",
+ "runs": {
+  "midjourney_controlled_steered_seed0": {
+   "commit": "f06a745",
+   "epochs_done": 5,
+   "skipped_steps": 4,
+   "nonfinite_steps": 0,
+   "test_auroc": 0.8873439999999999
+  },
+  "midjourney_controlled_plain_seed0": {
+   "commit": "f06a745",
+   "epochs_done": 5,
+   "skipped_steps": 4,
+   "nonfinite_steps": 0,
+   "test_auroc": 0.8896160000000002
+  }
+ },
+ "gate": "PASS",
+ "comparison_final": {
+  "fold": "Midjourney",
+  "protocol": "controlled",
+  "which": "final_epoch",
+  "seeds": [
+   0
+  ],
+  "n_test": 1000,
+  "per_seed": [
+   {
+    "seed": 0,
+    "steered": {
+     "epoch": 5,
+     "auroc": 0.8873439999999999,
+     "auroc_ci95": [
+      0.8669108235217199,
+      0.9072481718089339
+     ],
+     "ap": 0.8661085842833548,
+     "acc_at_0": 0.68
+    },
+    "plain": {
+     "epoch": 5,
+     "auroc": 0.8896160000000002,
+     "auroc_ci95": [
+      0.8688563368239322,
+      0.9088068988027526
+     ],
+     "ap": 0.8792703016770622,
+     "acc_at_0": 0.681
+    },
+    "delta_auroc": -0.002272000000000274,
+    "ci95": [
+     -0.009416406796521119,
+     0.004176001596694571
+    ]
+   }
+  ],
+  "arms": {
+   "steered": {
+    "auroc_mean": 0.8873439999999999,
+    "auroc_std": null,
+    "ap_mean": 0.8661085842833548
+   },
+   "plain": {
+    "auroc_mean": 0.8896160000000002,
+    "auroc_std": null,
+    "ap_mean": 0.8792703016770622
+   }
+  },
+  "mean_delta_auroc": -0.002272000000000274,
+  "mean_delta_ci95": [
+   -0.009416406796521119,
+   0.004176001596694571
+  ],
+  "verdict": "preliminary (1 seed): no claim until 3 seeds"
+ },
+ "comparison_best_val": {
+  "fold": "Midjourney",
+  "protocol": "controlled",
+  "which": "best_val_epoch",
+  "seeds": [
+   0
+  ],
+  "n_test": 1000,
+  "per_seed": [
+   {
+    "seed": 0,
+    "steered": {
+     "epoch": 3,
+     "auroc": 0.88512,
+     "auroc_ci95": [
+      0.86513059342216,
+      0.9044035827491093
+     ],
+     "ap": 0.8614981387170175,
+     "acc_at_0": 0.672
+    },
+    "plain": {
+     "epoch": 4,
+     "auroc": 0.8907039999999999,
+     "auroc_ci95": [
+      0.870484826160376,
+      0.9096884550371501
+     ],
+     "ap": 0.8797694156565832,
+     "acc_at_0": 0.687
+    },
+    "delta_auroc": -0.005583999999999922,
+    "ci95": [
+     -0.01422418749717601,
+     0.0018507616297648312
+    ]
+   }
+  ],
+  "arms": {
+   "steered": {
+    "auroc_mean": 0.88512,
+    "auroc_std": null,
+    "ap_mean": 0.8614981387170175
+   },
+   "plain": {
+    "auroc_mean": 0.8907039999999999,
+    "auroc_std": null,
+    "ap_mean": 0.8797694156565832
+   }
+  },
+  "mean_delta_auroc": -0.005583999999999922,
+  "mean_delta_ci95": [
+   -0.01422418749717601,
+   0.0018507616297648312
+  ],
+  "verdict": "preliminary (1 seed): no claim until 3 seeds"
+ }
+}
