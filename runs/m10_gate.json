@@ -1,0 +1,278 @@
+{
+ "milestone": "M9",
+ "runs": {
+  "midjourney_controlled_steered_seed0": {
+   "commit": "f06a745",
+   "epochs_done": 5,
+   "skipped_steps": 4,
+   "nonfinite_steps": 0,
+   "test_auroc": 0.8873439999999999
+  },
+  "midjourney_controlled_plain_seed0": {
+   "commit": "f06a745",
+   "epochs_done": 5,
+   "skipped_steps": 4,
+   "nonfinite_steps": 0,
+   "test_auroc": 0.8896160000000002
+  },
+  "midjourney_controlled_steered_seed1": {
+   "commit": "78c20d0",
+   "epochs_done": 5,
+   "skipped_steps": 4,
+   "nonfinite_steps": 0,
+   "test_auroc": 0.879464
+  },
+  "midjourney_controlled_plain_seed1": {
+   "commit": "78c20d0",
+   "epochs_done": 5,
+   "skipped_steps": 4,
+   "nonfinite_steps": 0,
+   "test_auroc": 0.8752440000000001
+  },
+  "midjourney_controlled_steered_seed2": {
+   "commit": "78c20d0",
+   "epochs_done": 5,
+   "skipped_steps": 4,
+   "nonfinite_steps": 0,
+   "test_auroc": 0.8756200000000001
+  },
+  "midjourney_controlled_plain_seed2": {
+   "commit": "78c20d0",
+   "epochs_done": 5,
+   "skipped_steps": 4,
+   "nonfinite_steps": 0,
+   "test_auroc": 0.8821839999999999
+  }
+ },
+ "gate": "PASS",
+ "comparison_final": {
+  "fold": "Midjourney",
+  "protocol": "controlled",
+  "which": "final_epoch",
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "n_test": 1000,
+  "per_seed": [
+   {
+    "seed": 0,
+    "steered": {
+     "epoch": 5,
+     "auroc": 0.8873439999999999,
+     "auroc_ci95": [
+      0.8669108235217199,
+      0.9072481718089339
+     ],
+     "ap": 0.8661085842833548,
+     "acc_at_0": 0.68
+    },
+    "plain": {
+     "epoch": 5,
+     "auroc": 0.8896160000000002,
+     "auroc_ci95": [
+      0.8688563368239322,
+      0.9088068988027526
+     ],
+     "ap": 0.8792703016770622,
+     "acc_at_0": 0.681
+    },
+    "delta_auroc": -0.002272000000000274,
+    "ci95": [
+     -0.009416406796521119,
+     0.004176001596694571
+    ]
+   },
+   {
+    "seed": 1,
+    "steered": {
+     "epoch": 5,
+     "auroc": 0.879464,
+     "auroc_ci95": [
+      0.8585476319028997,
+      0.9000250531805319
+     ],
+     "ap": 0.855672562892211,
+     "acc_at_0": 0.698
+    },
+    "plain": {
+     "epoch": 5,
+     "auroc": 0.8752440000000001,
+     "auroc_ci95": [
+      0.854090985534178,
+      0.8952268054403741
+     ],
+     "ap": 0.8555958827848371,
+     "acc_at_0": 0.695
+    },
+    "delta_auroc": 0.0042199999999998905,
+    "ci95": [
+     -0.001796934845083009,
+     0.01017571102978951
+    ]
+   },
+   {
+    "seed": 2,
+    "steered": {
+     "epoch": 5,
+     "auroc": 0.8756200000000001,
+     "auroc_ci95": [
+      0.8544342120965835,
+      0.8964795234734863
+     ],
+     "ap": 0.8598287071964986,
+     "acc_at_0": 0.679
+    },
+    "plain": {
+     "epoch": 5,
+     "auroc": 0.8821839999999999,
+     "auroc_ci95": [
+      0.8620048755543199,
+      0.9021816305349072
+     ],
+     "ap": 0.8596510700610631,
+     "acc_at_0": 0.65
+    },
+    "delta_auroc": -0.006563999999999792,
+    "ci95": [
+     -0.012815601707534378,
+     -0.00023606763700613573
+    ]
+   }
+  ],
+  "arms": {
+   "steered": {
+    "auroc_mean": 0.8808093333333332,
+    "auroc_std": 0.005976661721507449,
+    "ap_mean": 0.8605366181240215
+   },
+   "plain": {
+    "auroc_mean": 0.882348,
+    "auroc_std": 0.007187403425438175,
+    "ap_mean": 0.8648390848409875
+   }
+  },
+  "mean_delta_auroc": -0.0015386666666667252,
+  "mean_delta_ci95": [
+   -0.005440089787535373,
+   0.0022203679704772697
+  ],
+  "verdict": "no demonstrated difference"
+ },
+ "comparison_best_val": {
+  "fold": "Midjourney",
+  "protocol": "controlled",
+  "which": "best_val_epoch",
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "n_test": 1000,
+  "per_seed": [
+   {
+    "seed": 0,
+    "steered": {
+     "epoch": 3,
+     "auroc": 0.88512,
+     "auroc_ci95": [
+      0.86513059342216,
+      0.9044035827491093
+     ],
+     "ap": 0.8614981387170175,
+     "acc_at_0": 0.672
+    },
+    "plain": {
+     "epoch": 4,
+     "auroc": 0.8907039999999999,
+     "auroc_ci95": [
+      0.870484826160376,
+      0.9096884550371501
+     ],
+     "ap": 0.8797694156565832,
+     "acc_at_0": 0.687
+    },
+    "delta_auroc": -0.005583999999999922,
+    "ci95": [
+     -0.01422418749717601,
+     0.0018507616297648312
+    ]
+   },
+   {
+    "seed": 1,
+    "steered": {
+     "epoch": 5,
+     "auroc": 0.879464,
+     "auroc_ci95": [
+      0.8585476319028997,
+      0.9000250531805319
+     ],
+     "ap": 0.855672562892211,
+     "acc_at_0": 0.698
+    },
+    "plain": {
+     "epoch": 3,
+     "auroc": 0.8811119999999999,
+     "auroc_ci95": [
+      0.8606436385313975,
+      0.9011767117888259
+     ],
+     "ap": 0.86275909326315,
+     "acc_at_0": 0.657
+    },
+    "delta_auroc": -0.0016479999999998718,
+    "ci95": [
+     -0.008190262932808477,
+     0.00458705312583643
+    ]
+   },
+   {
+    "seed": 2,
+    "steered": {
+     "epoch": 3,
+     "auroc": 0.87992,
+     "auroc_ci95": [
+      0.8583011422818495,
+      0.9002063055945305
+     ],
+     "ap": 0.8657427676702206,
+     "acc_at_0": 0.711
+    },
+    "plain": {
+     "epoch": 2,
+     "auroc": 0.8768639999999999,
+     "auroc_ci95": [
+      0.8555216397401283,
+      0.8966315564803597
+     ],
+     "ap": 0.8589568711424176,
+     "acc_at_0": 0.571
+    },
+    "delta_auroc": 0.0030560000000001697,
+    "ci95": [
+     -0.004776822997773963,
+     0.01166466856747684
+    ]
+   }
+  ],
+  "arms": {
+   "steered": {
+    "auroc_mean": 0.8815013333333335,
+    "auroc_std": 0.0031421402472412486,
+    "ap_mean": 0.860971156426483
+   },
+   "plain": {
+    "auroc_mean": 0.8828933333333332,
+    "auroc_std": 0.007089870332617788,
+    "ap_mean": 0.8671617933540503
+   }
+  },
+  "mean_delta_auroc": -0.0013919999999998749,
+  "mean_delta_ci95": [
+   -0.005745348029694893,
+   0.0030781692707418876
+  ],
+  "verdict": "no demonstrated difference"
+ }
+}
