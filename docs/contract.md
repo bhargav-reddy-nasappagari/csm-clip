@@ -72,7 +72,7 @@ Each milestone ends with a gate. Do not start the next milestone until the gate 
 | M7 | Concept readout + 24x24 map | Map sum plus biases equals the logit (to fp16 tolerance) | Done (tag m7-done, 2026-11-23) |
 | M8 | Training loop | Overfits 4 images; resumes from checkpoint; fp16 stable | Done (tag m8-done, 2026-11-25) |
 | M9 | Main experiment: steered vs plain, same fold, matched settings | Both arms complete, results JSON written | Done (tag m9-done, 2026-11-29) |
-| M10 | Replicate (other folds, 3 seeds) + ablations (random concepts, no concepts, no LoRA, single block) | Results table complete | Not started |
+| M10 | Replicate (other folds, 3 seeds) + ablations (random concepts, no concepts, no LoRA, single block) | Results table complete | In Progress |
 | M11 | Compare with the other build; write-up | Comparison table filled; report drafted | Not started |
 
 Tracking rule: update the Status column and add a git tag (`m3-done`, etc.) when a gate passes.
