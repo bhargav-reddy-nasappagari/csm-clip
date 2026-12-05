@@ -5,7 +5,7 @@ import json
 import numpy as np
 import pytest
 
-from src import split_v2 as S
+from src import splits_v2 as S
 from src import val_generator_check as V
 from test_val_generator_check import PER_GEN, build
 
