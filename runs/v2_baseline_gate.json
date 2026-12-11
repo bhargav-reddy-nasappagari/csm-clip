@@ -1,0 +1,500 @@
+{
+ "gate": {
+  "milestone": "M10 phase 3 (v2 baseline)",
+  "runs": {
+   "midjourney_controlled_v2_plain_seed0": {
+    "commit": "2ce0399",
+    "epochs_done": 5,
+    "skipped_steps": 4,
+    "nonfinite_steps": 0,
+    "test_auroc": 0.921652,
+    "selected_epoch": 2,
+    "manifest_sha256": "3f2889d8fbd2de3aad05d091f7b69c231731cbb24495837b30c682e7510f03cf"
+   },
+   "midjourney_controlled_v2_plain_seed1": {
+    "commit": "2ce0399",
+    "epochs_done": 5,
+    "skipped_steps": 4,
+    "nonfinite_steps": 0,
+    "test_auroc": 0.920104,
+    "selected_epoch": 3,
+    "manifest_sha256": "3f2889d8fbd2de3aad05d091f7b69c231731cbb24495837b30c682e7510f03cf"
+   },
+   "midjourney_controlled_v2_plain_seed2": {
+    "commit": "2ce0399",
+    "epochs_done": 5,
+    "skipped_steps": 4,
+    "nonfinite_steps": 0,
+    "test_auroc": 0.915864,
+    "selected_epoch": 2,
+    "manifest_sha256": "3f2889d8fbd2de3aad05d091f7b69c231731cbb24495837b30c682e7510f03cf"
+   }
+  },
+  "gate": "PASS"
+ },
+ "meta": {
+  "split_version": "v2",
+  "val_generator": "VQDM",
+  "manifest_file": "splits_v2/midjourney.json",
+  "manifest_sha256": "3f2889d8fbd2de3aad05d091f7b69c231731cbb24495837b30c682e7510f03cf",
+  "test_sha256": "4f9c618468065463342b8c923fc22177bb80004ebb03356a6faccb429544913d"
+ },
+ "summary": {
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "n_test": 1000,
+  "rows": [
+   {
+    "run": "midjourney_controlled_v2_plain_seed0",
+    "seed": 0,
+    "epochs": 5,
+    "final": {
+     "auroc": 0.921652,
+     "auroc_ci95": [
+      0.9061799992126461,
+      0.9372838310591725
+     ],
+     "ap": 0.9153136206638616,
+     "acc_at_0": 0.769
+    },
+    "selected_epoch": 2,
+    "selected_val_auroc": 0.9331222222222222,
+    "selected": {
+     "auroc": 0.92036,
+     "auroc_ci95": [
+      0.9039350878685838,
+      0.9355421360114679
+     ],
+     "ap": 0.9101628841397584,
+     "acc_at_0": 0.699
+    },
+    "delta_selected_minus_final": -0.0012920000000000709,
+    "selection": {
+     "rule": "earliest epoch within tol of the maximum val AUROC (D026)",
+     "tol": 0.005,
+     "epoch": 2,
+     "val_auroc": 0.9331222222222222,
+     "val_auroc_max": 0.9336222222222221,
+     "val_auroc_max_epoch": 3
+    },
+    "curve": [
+     {
+      "epoch": 1,
+      "train_loss": 0.34083945088950807,
+      "val_auroc": 0.9268888888888889,
+      "val_auroc_ci95": [
+       0.9071766666666666,
+       0.9439225
+      ],
+      "val_loss": 0.761980363736896,
+      "val_acc_at_0": 0.8166666666666667,
+      "val_real_recall": 0.91,
+      "val_fake_recall": 0.7233333333333334
+     },
+     {
+      "epoch": 2,
+      "train_loss": 0.06708153384612475,
+      "val_auroc": 0.9331222222222222,
+      "val_auroc_ci95": [
+       0.9130524999999999,
+       0.9503269444444445
+      ],
+      "val_loss": 1.8834534256517699,
+      "val_acc_at_0": 0.7216666666666667,
+      "val_real_recall": 0.9733333333333334,
+      "val_fake_recall": 0.47
+     },
+     {
+      "epoch": 3,
+      "train_loss": 0.009197206323440487,
+      "val_auroc": 0.9336222222222221,
+      "val_auroc_ci95": [
+       0.9131980555555557,
+       0.9500563888888889
+      ],
+      "val_loss": 1.5749704837443863,
+      "val_acc_at_0": 0.7883333333333333,
+      "val_real_recall": 0.9466666666666667,
+      "val_fake_recall": 0.63
+     },
+     {
+      "epoch": 4,
+      "train_loss": 0.0005633220345631052,
+      "val_auroc": 0.9314111111111112,
+      "val_auroc_ci95": [
+       0.9107094444444445,
+       0.9482575
+      ],
+      "val_loss": 2.0384882914542506,
+      "val_acc_at_0": 0.7533333333333333,
+      "val_real_recall": 0.9533333333333334,
+      "val_fake_recall": 0.5533333333333333
+     },
+     {
+      "epoch": 5,
+      "train_loss": 5.2392147351653356e-05,
+      "val_auroc": 0.9325222222222221,
+      "val_auroc_ci95": [
+       0.9124622222222222,
+       0.9493486111111111
+      ],
+      "val_loss": 1.7985844131344242,
+      "val_acc_at_0": 0.7816666666666666,
+      "val_real_recall": 0.9466666666666667,
+      "val_fake_recall": 0.6166666666666667
+     }
+    ],
+    "final_at_val_threshold": {
+     "acc": 0.847,
+     "real_recall": 0.864,
+     "fake_recall": 0.83,
+     "balanced_acc": 0.847,
+     "threshold": -10.682087898254395,
+     "val": {
+      "acc": 0.8683333333333333,
+      "real_recall": 0.8533333333333334,
+      "fake_recall": 0.8833333333333333,
+      "balanced_acc": 0.8683333333333334
+     }
+    },
+    "selected_at_val_threshold": {
+     "acc": 0.857,
+     "real_recall": 0.844,
+     "fake_recall": 0.87,
+     "balanced_acc": 0.857,
+     "threshold": -10.882589340209961,
+     "val": {
+      "acc": 0.8683333333333333,
+      "real_recall": 0.8366666666666667,
+      "fake_recall": 0.9,
+      "balanced_acc": 0.8683333333333334
+     }
+    },
+    "meta": {
+     "split_version": "v2",
+     "val_generator": "VQDM",
+     "manifest_file": "splits_v2/midjourney.json",
+     "manifest_sha256": "3f2889d8fbd2de3aad05d091f7b69c231731cbb24495837b30c682e7510f03cf",
+     "test_sha256": "4f9c618468065463342b8c923fc22177bb80004ebb03356a6faccb429544913d"
+    }
+   },
+   {
+    "run": "midjourney_controlled_v2_plain_seed1",
+    "seed": 1,
+    "epochs": 5,
+    "final": {
+     "auroc": 0.920104,
+     "auroc_ci95": [
+      0.9036924363159242,
+      0.9365984264526984
+     ],
+     "ap": 0.9130831233504931,
+     "acc_at_0": 0.755
+    },
+    "selected_epoch": 3,
+    "selected_val_auroc": 0.9427888888888889,
+    "selected": {
+     "auroc": 0.9208399999999999,
+     "auroc_ci95": [
+      0.9041817866585866,
+      0.9371583900697374
+     ],
+     "ap": 0.9077543148899787,
+     "acc_at_0": 0.779
+    },
+    "delta_selected_minus_final": 0.0007359999999998479,
+    "selection": {
+     "rule": "earliest epoch within tol of the maximum val AUROC (D026)",
+     "tol": 0.005,
+     "epoch": 3,
+     "val_auroc": 0.9427888888888889,
+     "val_auroc_max": 0.9427888888888889,
+     "val_auroc_max_epoch": 3
+    },
+    "curve": [
+     {
+      "epoch": 1,
+      "train_loss": 0.3110870379567417,
+      "val_auroc": 0.9250888888888891,
+      "val_auroc_ci95": [
+       0.9042563888888889,
+       0.9438338888888889
+      ],
+      "val_loss": 2.1058931252900623,
+      "val_acc_at_0": 0.6433333333333333,
+      "val_real_recall": 0.9933333333333333,
+      "val_fake_recall": 0.29333333333333333
+     },
+     {
+      "epoch": 2,
+      "train_loss": 0.0830913102951067,
+      "val_auroc": 0.9304111111111111,
+      "val_auroc_ci95": [
+       0.9102325000000001,
+       0.9482358333333333
+      ],
+      "val_loss": 1.687111125282763,
+      "val_acc_at_0": 0.73,
+      "val_real_recall": 0.97,
+      "val_fake_recall": 0.49
+     },
+     {
+      "epoch": 3,
+      "train_loss": 0.007112050787362359,
+      "val_auroc": 0.9427888888888889,
+      "val_auroc_ci95": [
+       0.925551388888889,
+       0.9583730555555556
+      ],
+      "val_loss": 1.1944279745660205,
+      "val_acc_at_0": 0.8083333333333333,
+      "val_real_recall": 0.9233333333333333,
+      "val_fake_recall": 0.6933333333333334
+     },
+     {
+      "epoch": 4,
+      "train_loss": 0.0008376050410188863,
+      "val_auroc": 0.9375,
+      "val_auroc_ci95": [
+       0.9196097222222221,
+       0.954131111111111
+      ],
+      "val_loss": 2.0669998146745145,
+      "val_acc_at_0": 0.75,
+      "val_real_recall": 0.9733333333333334,
+      "val_fake_recall": 0.5266666666666666
+     },
+     {
+      "epoch": 5,
+      "train_loss": 1.5917772087947518e-05,
+      "val_auroc": 0.938,
+      "val_auroc_ci95": [
+       0.9200730555555556,
+       0.9543455555555556
+      ],
+      "val_loss": 2.015359916061097,
+      "val_acc_at_0": 0.755,
+      "val_real_recall": 0.9666666666666667,
+      "val_fake_recall": 0.5433333333333333
+     }
+    ],
+    "final_at_val_threshold": {
+     "acc": 0.854,
+     "real_recall": 0.858,
+     "fake_recall": 0.85,
+     "balanced_acc": 0.854,
+     "threshold": -12.523557662963867,
+     "val": {
+      "acc": 0.87,
+      "real_recall": 0.84,
+      "fake_recall": 0.9,
+      "balanced_acc": 0.87
+     }
+    },
+    "selected_at_val_threshold": {
+     "acc": 0.85,
+     "real_recall": 0.83,
+     "fake_recall": 0.87,
+     "balanced_acc": 0.85,
+     "threshold": -9.669772148132324,
+     "val": {
+      "acc": 0.8816666666666667,
+      "real_recall": 0.82,
+      "fake_recall": 0.9433333333333334,
+      "balanced_acc": 0.8816666666666666
+     }
+    },
+    "meta": {
+     "split_version": "v2",
+     "val_generator": "VQDM",
+     "manifest_file": "splits_v2/midjourney.json",
+     "manifest_sha256": "3f2889d8fbd2de3aad05d091f7b69c231731cbb24495837b30c682e7510f03cf",
+     "test_sha256": "4f9c618468065463342b8c923fc22177bb80004ebb03356a6faccb429544913d"
+    }
+   },
+   {
+    "run": "midjourney_controlled_v2_plain_seed2",
+    "seed": 2,
+    "epochs": 5,
+    "final": {
+     "auroc": 0.915864,
+     "auroc_ci95": [
+      0.8993829933959738,
+      0.9328169868028172
+     ],
+     "ap": 0.9093611515226908,
+     "acc_at_0": 0.719
+    },
+    "selected_epoch": 2,
+    "selected_val_auroc": 0.9505,
+    "selected": {
+     "auroc": 0.9074400000000001,
+     "auroc_ci95": [
+      0.8890075565498614,
+      0.9244893510402372
+     ],
+     "ap": 0.8969577136823934,
+     "acc_at_0": 0.763
+    },
+    "delta_selected_minus_final": -0.008423999999999876,
+    "selection": {
+     "rule": "earliest epoch within tol of the maximum val AUROC (D026)",
+     "tol": 0.005,
+     "epoch": 2,
+     "val_auroc": 0.9505,
+     "val_auroc_max": 0.9505,
+     "val_auroc_max_epoch": 2
+    },
+    "curve": [
+     {
+      "epoch": 1,
+      "train_loss": 0.3443755466052486,
+      "val_auroc": 0.9274444444444444,
+      "val_auroc_ci95": [
+       0.9075869444444444,
+       0.9462022222222222
+      ],
+      "val_loss": 1.21093096662976,
+      "val_acc_at_0": 0.7583333333333333,
+      "val_real_recall": 0.9633333333333334,
+      "val_fake_recall": 0.5533333333333333
+     },
+     {
+      "epoch": 2,
+      "train_loss": 0.066686523204967,
+      "val_auroc": 0.9505,
+      "val_auroc_ci95": [
+       0.9346666666666665,
+       0.9649874999999999
+      ],
+      "val_loss": 0.7988646774482062,
+      "val_acc_at_0": 0.845,
+      "val_real_recall": 0.9333333333333333,
+      "val_fake_recall": 0.7566666666666667
+     },
+     {
+      "epoch": 3,
+      "train_loss": 0.003879538331260993,
+      "val_auroc": 0.9447,
+      "val_auroc_ci95": [
+       0.9282752777777777,
+       0.9605677777777778
+      ],
+      "val_loss": 1.5296456985506683,
+      "val_acc_at_0": 0.8033333333333333,
+      "val_real_recall": 0.95,
+      "val_fake_recall": 0.6566666666666666
+     },
+     {
+      "epoch": 4,
+      "train_loss": 0.0003804586741824448,
+      "val_auroc": 0.9441111111111111,
+      "val_auroc_ci95": [
+       0.9275872222222222,
+       0.9601036111111112
+      ],
+      "val_loss": 1.7133807677647075,
+      "val_acc_at_0": 0.79,
+      "val_real_recall": 0.9566666666666667,
+      "val_fake_recall": 0.6233333333333333
+     },
+     {
+      "epoch": 5,
+      "train_loss": 0.00029653468960721865,
+      "val_auroc": 0.9468000000000001,
+      "val_auroc_ci95": [
+       0.9304777777777777,
+       0.962025
+      ],
+      "val_loss": 1.684073509037004,
+      "val_acc_at_0": 0.7933333333333333,
+      "val_real_recall": 0.96,
+      "val_fake_recall": 0.6266666666666667
+     }
+    ],
+    "final_at_val_threshold": {
+     "acc": 0.836,
+     "real_recall": 0.882,
+     "fake_recall": 0.79,
+     "balanced_acc": 0.8360000000000001,
+     "threshold": -11.016897201538086,
+     "val": {
+      "acc": 0.8916666666666667,
+      "real_recall": 0.88,
+      "fake_recall": 0.9033333333333333,
+      "balanced_acc": 0.8916666666666666
+     }
+    },
+    "selected_at_val_threshold": {
+     "acc": 0.831,
+     "real_recall": 0.858,
+     "fake_recall": 0.804,
+     "balanced_acc": 0.831,
+     "threshold": -5.978845596313477,
+     "val": {
+      "acc": 0.8883333333333333,
+      "real_recall": 0.8466666666666667,
+      "fake_recall": 0.93,
+      "balanced_acc": 0.8883333333333334
+     }
+    },
+    "meta": {
+     "split_version": "v2",
+     "val_generator": "VQDM",
+     "manifest_file": "splits_v2/midjourney.json",
+     "manifest_sha256": "3f2889d8fbd2de3aad05d091f7b69c231731cbb24495837b30c682e7510f03cf",
+     "test_sha256": "4f9c618468065463342b8c923fc22177bb80004ebb03356a6faccb429544913d"
+    }
+   }
+  ],
+  "aggregate": {
+   "final": {
+    "auroc_mean": 0.9192066666666667,
+    "auroc_sd": 0.002996521538940341,
+    "auroc_min": 0.915864,
+    "auroc_max": 0.921652
+   },
+   "selected": {
+    "auroc_mean": 0.9162133333333333,
+    "auroc_sd": 0.0076017191038166764,
+    "auroc_min": 0.9074400000000001,
+    "auroc_max": 0.9208399999999999
+   },
+   "val_auroc_by_epoch": [
+    0.9264740740740741,
+    0.938011111111111,
+    0.9403703703703704,
+    0.937674074074074,
+    0.9391074074074074
+   ],
+   "val_loss_by_epoch": [
+    1.3596014852189062,
+    1.4564764094609128,
+    1.433014718953692,
+    1.939622957964491,
+    1.832672612744175
+   ],
+   "selected_epochs": [
+    2,
+    3,
+    2
+   ],
+   "selected_minus_final": {
+    "mean_delta": -0.0029933333333333665,
+    "ci95": [
+     -0.005365899999999962,
+     -0.0005048666666666891
+    ],
+    "per_seed": [
+     -0.0012920000000000709,
+     0.0007359999999998479,
+     -0.008423999999999876
+    ],
+    "verdict": "no demonstrated difference"
+   }
+  }
+ }
+}
