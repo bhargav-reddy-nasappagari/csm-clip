@@ -150,3 +150,30 @@ def test_compare_refuses_unpaired_test_sets(finished):
     np.savez(p, **z)
     with pytest.raises(AssertionError, match="not be paired"):
         E.compare(finished, n_boot=10)
+
+# ---- v2 naming, config and backward compatibility
+def test_v2_config_differs_from_m9_only_in_split_and_selection():
+    a, b = E.m9_config("plain", 1), E.v2_config("plain", 1)
+    sa, sb = E.science_config(a), E.science_config(b)
+    assert sorted(k for k in sa if sa[k] != sb[k]) == ["select_tol", "split"]
+    assert b.split == "v2" and b.select_tol == E.V2_SELECT_TOL == 0.005 and b.arm == "plain"
+    assert E.run_name(a) == "midjourney_controlled_plain_seed1"                        # v1 names are unchanged
+    assert E.run_name(b) == "midjourney_controlled_v2_plain_seed1"                     # v2 runs never collide with v1
+
+
+def test_old_results_still_count_as_the_frozen_config():
+    old = {k: v for k, v in E.science_config(E.m9_config("steered", 0)).items() if k not in ("split", "select_tol")}
+    assert E._science(old) == E.science_config(E.m9_config("steered", 0))              # a finished v1 run stays valid
+
+
+def test_v2_run_end_to_end_and_gate(tmp_path, monkeypatch):
+    monkeypatch.setattr(E, "M9_BASE", {**E.M9_BASE, **SMALL})
+    meta = {"split_version": "v2", "val_generator": "VQDM", "manifest_sha256": "abc"}
+    for s in (0, 1):
+        res = run(E.v2_config("plain", s), tmp_path, meta=meta)
+        assert res["selection"]["epoch"] in (1, 2) and res["meta"] == meta
+        assert os.path.exists(os.path.join(tmp_path, E.run_name(E.v2_config("plain", s)), "val_ep2.npz"))
+    gate = E.v2_gate(tmp_path, seeds=(0, 1))
+    assert gate["gate"] == "PASS" and len(gate["runs"]) == 2
+    with pytest.raises(AssertionError):                                                 # wrong validation generator
+        E.v2_gate(tmp_path, seeds=(0, 1), val_generator="GLIDE")

@@ -254,3 +254,84 @@ def test_train_mode_keeps_clip_in_eval():
     m = model_for(cfg())
     m.train()
     assert m.training and not m.backbone.m.training
+
+# ---- v2: per-epoch validation metrics, per-epoch checkpoints, selection rule, threshold diagnostic (D026)
+def test_with_defaults_reads_old_configs_as_v1():
+    from src.train import with_defaults
+    new = science_config(cfg())
+    old = {k: v for k, v in new.items() if k not in ("split", "select_tol")}      # a config saved before v2 existed
+    assert with_defaults(old) == new and new["split"] == "v1" and new["select_tol"] is None
+    assert with_defaults({**old, "split": "v2"})["split"] == "v2"
+
+
+def test_epoch_validation_metrics_are_logged_and_saved(tmp_path):
+    from sklearn.metrics import roc_auc_score
+    from src.metrics import threshold_metrics
+    from src.train import val_logits_path
+    t = trainer(cfg(), tmp_path / "r")
+    t.fit()
+    for h in t.state["history"]:
+        assert {"val_auroc", "val_loss", "val_auroc_ci95", "val_acc_at_0", "val_real_recall", "val_fake_recall"} <= set(h)
+        z = np.load(val_logits_path(t.run_dir, h["epoch"]))
+        assert len(z["logits"]) == 8 and z["labels"].sum() == 4
+        m = threshold_metrics(z["logits"], z["labels"], 0.0)                     # the logged numbers match the saved logits
+        assert h["val_auroc"] == pytest.approx(roc_auc_score(z["labels"], z["logits"]))
+        assert (h["val_acc_at_0"], h["val_real_recall"], h["val_fake_recall"]) == (m["acc"], m["real_recall"], m["fake_recall"])
+        assert h["val_auroc_ci95"][0] <= h["val_auroc"] <= h["val_auroc_ci95"][1]
+
+
+def test_v1_keeps_only_best_checkpoint_and_v1_result_shape(tmp_path):
+    from src.train import epoch_ckpt_path
+    t = trainer(cfg(epochs=3), tmp_path / "r")
+    t.fit()
+    assert not any(os.path.exists(epoch_ckpt_path(t.run_dir, e)) for e in (1, 2, 3))
+    res = final_test(t, Fake(8, seed=2, flip=False), n_boot=20)
+    assert "selection" not in res and "at_val_threshold" not in res["final_epoch"] and "meta" not in res
+
+
+def test_select_tol_keeps_every_epoch_and_applies_the_rule(tmp_path):
+    from src.train import epoch_ckpt_path
+    t = trainer(cfg(epochs=3, select_tol=1.0), tmp_path / "r")      # tolerance 1.0: every epoch is "within tol"
+    t.fit()
+    for e in (1, 2, 3):
+        ck = torch.load(epoch_ckpt_path(t.run_dir, e), map_location="cpu", weights_only=True)
+        assert ck["epoch"] == e and "model" in ck
+    res = final_test(t, Fake(8, seed=2, flip=False), n_boot=20, meta={"split_version": "v2", "val_generator": "X"})
+    assert res["selection"]["epoch"] == 1 == res["best_val_epoch"]["epoch"]        # the earliest epoch wins
+    assert res["selection"]["tol"] == 1.0 and res["meta"]["val_generator"] == "X"
+    top = max(h["val_auroc"] for h in res["history"])
+    assert res["selection"]["val_auroc_max"] == top
+    assert res["best_val_epoch"]["val_auroc"] == res["history"][0]["val_auroc"]
+
+
+def test_select_tol_zero_matches_the_strict_best_epoch(tmp_path):
+    t = trainer(cfg(epochs=3, select_tol=0.0), tmp_path / "r")
+    t.fit()
+    res = final_test(t, Fake(8, seed=2, flip=False), n_boot=20)
+    assert res["best_val_epoch"]["epoch"] == t.state["best_epoch"]                  # same as the v1 rule
+
+
+def test_v2_split_records_threshold_from_validation_only(tmp_path):
+    from src.selection import youden_threshold
+    from src.train import val_logits_path
+    t = trainer(cfg(epochs=2, split="v2", select_tol=0.005), tmp_path / "r")
+    t.fit()
+    res = final_test(t, Fake(8, seed=2, flip=False), n_boot=20)
+    for block, ep in (("final_epoch", 2), ("best_val_epoch", res["best_val_epoch"]["epoch"])):
+        d = res[block]["at_val_threshold"]
+        z = np.load(val_logits_path(t.run_dir, ep))
+        assert d["threshold"] == youden_threshold(z["logits"], z["labels"])        # threshold comes from validation
+        assert {"acc", "real_recall", "fake_recall", "balanced_acc", "val"} <= set(d)
+
+
+def test_resume_with_v2_fields_is_bit_exact(tmp_path):
+    c = cfg(epochs=2, split="v2", select_tol=0.005)
+    a = trainer(c, tmp_path / "a")
+    a.fit()
+    b = trainer(c, tmp_path / "b")
+    b.fit(stop_after_steps=3)                                                       # simulated disconnect mid-epoch
+    b2 = trainer(c, tmp_path / "b")
+    b2.fit()
+    assert b2.state["history"] == a.state["history"]
+    for k, v in a.model.trainable_state_dict().items():
+        assert torch.equal(v, b2.model.trainable_state_dict()[k]), k

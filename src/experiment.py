@@ -27,11 +27,12 @@ from torch.utils.data import DataLoader
 from src.concepts import CONCEPT_POLARITY
 from src.fusion import affinity_stats
 from src.readout import readout_diagnostics
-from src.train import OPERATIONAL_KEYS, TrainConfig, Trainer, final_test, git_commit, science_config
+from src.train import TrainConfig, Trainer, final_test, git_commit, science_config, with_defaults
 
 ARM_ORDER = ("steered", "plain")
 M9_BASE = dict(fold="Midjourney", protocol="controlled", epochs=5, batch_size=8,
                ckpt_every=100, log_every=25, diag_every=100)
+V2_SELECT_TOL = 0.005     # D026: earliest epoch within 0.005 of the maximum validation AUROC
 FIRST_RUN_ID = 7          # R001-R006 are the M2 probe runs in docs/experiment_log.md
 SEEDS_FOR_CLAIM = 3       # contract Section 2: three seeds for the main experiment
 RUN_FILES = ("results.json", "predictions.npz", "val_diagnostics.json", "sessions.jsonl", "log.jsonl")
@@ -41,8 +42,15 @@ def m9_config(arm, seed=0, **overrides):
     return TrainConfig(arm=arm, seed=seed, **{**M9_BASE, **overrides})
 
 
+def v2_config(arm="plain", seed=0, **overrides):
+    """The v1 config on the generator-level validation split (splits_v2, VQDM validation): the only differences from
+    the frozen M9 config are `split` and `select_tol` (D025, D026). Plain arm only for v2 development."""
+    return TrainConfig(arm=arm, seed=seed, **{**M9_BASE, "split": "v2", "select_tol": V2_SELECT_TOL, **overrides})
+
+
 def run_name(cfg):
-    return f"{cfg.fold.lower()}_{cfg.protocol}_{cfg.arm}_seed{cfg.seed}"
+    base = f"{cfg.fold.lower()}_{cfg.protocol}_{cfg.arm}_seed{cfg.seed}"
+    return base if cfg.split == "v1" else f"{cfg.fold.lower()}_{cfg.protocol}_{cfg.split}_{cfg.arm}_seed{cfg.seed}"
 
 
 def check_matched(a, b):
@@ -65,7 +73,7 @@ def _read_json(path):
 
 
 def _science(d):
-    return {k: v for k, v in d.items() if k not in OPERATIONAL_KEYS}
+    return with_defaults(d)      # drops operational keys, reads fields missing from older results as their defaults
 
 
 # ---- validation-only diagnostics
@@ -151,7 +159,7 @@ def val_diagnostics(model, ds, batch_size=16, device="cuda", amp=True, num_worke
 
 # ---- one run
 def run_one(cfg, build_model, train_ds, val_ds, test_ds, root, device="cuda", n_boot=1000, log=print,
-            stop_after_steps=None):
+            stop_after_steps=None, meta=None):
     """Train (or resume) one arm/seed, record validation diagnostics, evaluate the held-out test once.
     build_model(cfg) -> CSMDetector. train_ds is the un-wrapped training dataset (the Trainer seeds it with cfg.seed).
     Returns the results dict, or None when stop_after_steps interrupted the run (tests)."""
@@ -188,7 +196,7 @@ def run_one(cfg, build_model, train_ds, val_ds, test_ds, root, device="cuda", n_
     # t.model holds the final-epoch weights here; final_test() later swaps in the best-val ones
     _write_json(val_diagnostics(t.model, t.val_ds, cfg.batch_size * 2, device, t.use_amp, cfg.num_workers),
                 os.path.join(rdir, "val_diagnostics.json"))
-    res = final_test(t, test_ds, n_boot=n_boot)
+    res = final_test(t, test_ds, n_boot=n_boot, meta=meta)
     mins = (time.time() - t0) / 60
     peak = f", peak {torch.cuda.max_memory_allocated() / 2 ** 30:.2f} GiB" if dev.type == "cuda" else ""
     log(f"[{run_name(cfg)}] done in {mins:.1f} min (this session){peak}: "
@@ -345,3 +353,23 @@ def export(root, dest, seeds=(0,), fold=M9_BASE["fold"], protocol=M9_BASE["proto
                     shutil.copy(src, os.path.join(str(dest), name, fn))
                     out.append(f"{name}/{fn}")
     return out
+
+def v2_gate(root, seeds=(0, 1, 2), fold=M9_BASE["fold"], protocol=M9_BASE["protocol"], val_generator="VQDM"):
+    """v2 phase 3: every seed finished with exactly the v2 config on splits_v2. Raises if not; returns per-run facts."""
+    runs = {}
+    for s in seeds:
+        cfg = v2_config("plain", s, fold=fold, protocol=protocol)
+        path = os.path.join(str(root), run_name(cfg), "results.json")
+        assert os.path.exists(path), f"missing {path}"
+        res = _read_json(path)
+        assert _science(res["config"]) == science_config(cfg), f"{path}: config is not the v2 config"
+        assert res["epochs_done"] == cfg.epochs, f"{path}: {res['epochs_done']} epochs, expected {cfg.epochs}"
+        meta = res.get("meta") or {}
+        assert meta.get("split_version") == "v2" and meta.get("val_generator") == val_generator, \
+            f"{path}: not run on the v2 split with {val_generator} validation (meta={meta})"
+        assert math.isfinite(res["final_epoch"]["auroc"]) and "selection" in res
+        runs[run_name(cfg)] = {"commit": res["git_commit"], "epochs_done": res["epochs_done"],
+                               "skipped_steps": res["skipped_steps"], "nonfinite_steps": res["nonfinite_steps"],
+                               "test_auroc": res["final_epoch"]["auroc"], "selected_epoch": res["selection"]["epoch"],
+                               "manifest_sha256": meta.get("manifest_sha256")}
+    return {"milestone": "M10 phase 3 (v2 baseline)", "runs": runs, "gate": "PASS"}

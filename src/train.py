@@ -29,12 +29,22 @@ from torch.utils.data import DataLoader, Dataset
 
 from src.concepts import CONCEPT_POLARITY
 from src.fusion import affinity_stats
-from src.metrics import evaluate
+from src.metrics import evaluate, val_epoch_metrics
 from src.model import CSMDetector
 from src.readout import readout_diagnostics
+from src.selection import at_val_threshold, select_epoch
 from src.steering import gate_stats
 
 OPERATIONAL_KEYS = ("ckpt_every", "log_every", "diag_every", "num_workers", "max_consecutive_nonfinite")
+VAL_BOOT = 1000     # bootstrap resamples for the per-epoch validation AUROC CI (diagnostic, not the contract test CI)
+
+
+def epoch_ckpt_path(run_dir, epoch):
+    return os.path.join(str(run_dir), f"ep{epoch}.pt")
+
+
+def val_logits_path(run_dir, epoch):
+    return os.path.join(str(run_dir), f"val_ep{epoch}.npz")
 
 
 @dataclass
@@ -58,6 +68,10 @@ class TrainConfig:
     lora_alpha: float = 16.0
     mamba_chunk: int = 8
     mamba_checkpoint: bool = False
+    # v2 (defaults reproduce v1 exactly; old results and checkpoints without these keys read as the defaults)
+    split: str = "v1"                   # "v1" = splits/ (random in-distribution val); "v2" = splits_v2/ (whole-generator val)
+    select_tol: float = None            # None: secondary epoch = strict val-AUROC maximum (v1); float: earliest epoch
+    #                                     within tol of the maximum (D026). A float also keeps one checkpoint per epoch.
     # operational: allowed to differ between a run and its resume
     ckpt_every: int = 100
     log_every: int = 25
@@ -68,6 +82,14 @@ class TrainConfig:
 
 def science_config(cfg):
     return {k: v for k, v in asdict(cfg).items() if k not in OPERATIONAL_KEYS}
+
+
+def with_defaults(saved):
+    """A saved science config from before a field existed: missing keys read as that field's default, so finished v1
+    runs and v1 checkpoints stay valid after new fields are added."""
+    out = science_config(TrainConfig())
+    out.update({k: v for k, v in saved.items() if k not in OPERATIONAL_KEYS})
+    return out
 
 
 def make_model(vision_model, text_embeds, cfg, taps=(16, 24), d_in=1024, d=384, **mamba_kw):
@@ -215,8 +237,9 @@ class Trainer:
 
     def load(self, path=None):
         ck = torch.load(path or self.last_path, map_location="cpu", weights_only=True)
-        if ck["config"] != science_config(self.cfg):
-            diff = {k: (ck["config"].get(k), v) for k, v in science_config(self.cfg).items() if ck["config"].get(k) != v}
+        saved = with_defaults(ck["config"])
+        if saved != science_config(self.cfg):
+            diff = {k: (saved.get(k), v) for k, v in science_config(self.cfg).items() if saved.get(k) != v}
             raise ValueError(f"checkpoint config differs from this run's config (saved, now): {diff}")
         self.model.load_trainable_state_dict(ck["model"])
         self.opt.load_state_dict(ck["opt"])
@@ -285,23 +308,41 @@ class Trainer:
         return DataLoader(self.train_ds, batch_sampler=batches, num_workers=self.cfg.num_workers,
                           pin_memory=self.device.type == "cuda")
 
-    def validate(self):
+    def _validate_full(self):
+        """(metrics, logits, labels). Metrics: val AUROC with a stratified-bootstrap CI, loss, accuracy at logit 0,
+        real recall, fake recall (label 1 = fake; predicted fake iff logit > 0)."""
         logits, y, _ = predict(self.model, self.val_ds, self.cfg.batch_size * 2, self.device, self.use_amp,
                                self.cfg.num_workers)
         loss = F.binary_cross_entropy_with_logits(torch.from_numpy(logits), torch.from_numpy(y).double())
-        return {"auroc": float(roc_auc_score(y, logits)), "loss": float(loss), "n": int(len(y))}
+        v = val_epoch_metrics(logits, y, n_boot=VAL_BOOT)
+        v["loss"] = float(loss)
+        return v, logits, y
+
+    def validate(self):
+        return self._validate_full()[0]
+
+    def _save_val_logits(self, epoch, logits, y):
+        path = val_logits_path(self.run_dir, epoch)
+        tmp = path[:-len(".npz")] + ".tmp.npz"
+        np.savez(tmp, logits=logits, labels=y)
+        os.replace(tmp, path)
 
     def _end_epoch(self):
         st = self.state
         rec = {"epoch": st["epoch"] + 1, "step": st["step"],
                "train_loss": st["ep_loss_sum"] / max(1, st["ep_loss_n"])}
         if self.val_ds is not None:
-            v = self.validate()
-            rec.update(val_auroc=v["auroc"], val_loss=v["loss"])
+            v, vlogits, vy = self._validate_full()
+            rec.update(val_auroc=v["auroc"], val_loss=v["loss"], val_auroc_ci95=v["auroc_ci95"],
+                       val_acc_at_0=v["acc_at_0"], val_real_recall=v["real_recall"], val_fake_recall=v["fake_recall"])
+            self._save_val_logits(rec["epoch"], vlogits, vy)
             if v["auroc"] > st["best_val"] + 1e-12:  # ties keep the earlier epoch
                 st["best_val"], st["best_epoch"] = v["auroc"], rec["epoch"]
                 self._atomic_save({"model": self.model.trainable_state_dict(), "epoch": rec["epoch"],
                                    "val_auroc": v["auroc"]}, self.best_path)
+            if self.cfg.select_tol is not None:      # D026 needs every epoch's weights: the rule is applied afterwards
+                self._atomic_save({"model": self.model.trainable_state_dict(), "epoch": rec["epoch"],
+                                   "val_auroc": v["auroc"]}, epoch_ckpt_path(self.run_dir, rec["epoch"]))
         st["history"].append(rec)
         self._log({"event": "epoch_end", **rec})
         self.log(f"epoch {rec['epoch']}/{self.cfg.epochs}: " + ", ".join(
@@ -366,10 +407,36 @@ class Trainer:
         return self.state
 
 
-def final_test(trainer, test_ds, n_boot=1000):
+def _selected_checkpoint(trainer):
+    """(path, selection record) of the secondary checkpoint. v1 (select_tol None): the strict val-AUROC maximum kept
+    in best.pt, no record (results.json keeps its v1 shape). D026 (select_tol set): the earliest epoch within
+    select_tol of the maximum, read from that epoch's own checkpoint, with a record of how it was chosen."""
+    cfg = trainer.cfg
+    hist = [r for r in trainer.state["history"] if "val_auroc" in r]
+    if cfg.select_tol is None or not hist:
+        return trainer.best_path, None
+    epoch = select_epoch(hist, cfg.select_tol)
+    top = max(r["val_auroc"] for r in hist)
+    return epoch_ckpt_path(trainer.run_dir, epoch), {
+        "rule": "earliest epoch within tol of the maximum val AUROC (D026)", "tol": cfg.select_tol, "epoch": epoch,
+        "val_auroc": next(r["val_auroc"] for r in hist if r["epoch"] == epoch), "val_auroc_max": top,
+        "val_auroc_max_epoch": min(r["epoch"] for r in hist if r["val_auroc"] >= top - 1e-12)}
+
+
+def _threshold_diag(run_dir, epoch, test_logits, test_y):
+    """Secondary diagnostic. The threshold comes from that epoch's saved validation logits only (never from test)."""
+    p = val_logits_path(run_dir, epoch)
+    if not os.path.exists(p):
+        return None
+    z = np.load(p)
+    return at_val_threshold(z["logits"], z["labels"], test_logits, test_y)
+
+
+def final_test(trainer, test_ds, n_boot=1000, meta=None):
     """The held-out generator, touched ONCE per run (contract rule 5). Requires finished training. Primary result =
     final-epoch model; secondary = best-validation-epoch model. Writes run_dir/predictions.npz (per-image test logits,
-    needed for the paired steered-vs-plain comparison of M9) and then run_dir/results.json."""
+    needed for the paired steered-vs-plain comparison of M9) and then run_dir/results.json. meta: optional dict
+    stored in results.json (v2: manifest hash, validation generator)."""
     path = os.path.join(trainer.run_dir, "results.json")
     if os.path.exists(path):
         raise RuntimeError(f"{path} exists: the held-out test was already evaluated for this run (contract rule 5)")
@@ -381,15 +448,25 @@ def final_test(trainer, test_ds, n_boot=1000):
            "config": asdict(cfg), "epochs_done": st["epoch"], "skipped_steps": st["skipped"],
            "nonfinite_steps": st["nonfinite"], "history": st["history"],
            "final_epoch": {"epoch": st["epoch"], **evaluate(y, logits, n_boot=n_boot)}}
+    if meta is not None:
+        res["meta"] = meta                       # e.g. manifest hash and validation generator (v2)
+    v2 = cfg.split != "v1"
+    if v2:                                       # secondary only: a threshold fixed on validation, applied to test
+        res["final_epoch"]["at_val_threshold"] = _threshold_diag(trainer.run_dir, st["epoch"], logits, y)
     preds = {"labels": y, "final_logits": logits}
     if hasattr(test_ds, "indices"):
         preds["indices"] = np.asarray(test_ds.indices)
-    if os.path.exists(trainer.best_path):
-        ck = torch.load(trainer.best_path, map_location="cpu", weights_only=True)
+    ck_path, sel = _selected_checkpoint(trainer)
+    if os.path.exists(ck_path):
+        ck = torch.load(ck_path, map_location="cpu", weights_only=True)
         trainer.model.load_trainable_state_dict(ck["model"])
         logits, y, _ = pred()
         res["best_val_epoch"] = {"epoch": ck["epoch"], "val_auroc": ck["val_auroc"],
                                  **evaluate(y, logits, n_boot=n_boot)}
+        if v2:
+            res["best_val_epoch"]["at_val_threshold"] = _threshold_diag(trainer.run_dir, ck["epoch"], logits, y)
+        if sel is not None:
+            res["selection"] = sel
         preds["best_val_logits"] = logits
     # predictions first: results.json is the "this run is finished" marker, so it must be written last
     np.savez(os.path.join(trainer.run_dir, "predictions.npz"), **preds)
