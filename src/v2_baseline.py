@@ -113,6 +113,71 @@ def format_summary(s):
     return "\n".join(L)
 
 
+def recipe_verdict(per_seed, ci, n_required=SEEDS_FOR_CLAIM):
+    """The D029 rule for "does this one-factor change beat the baseline?", fixed before any run of the change."""
+    n = len(per_seed)
+    if n < n_required:
+        return f"preliminary ({n} seed{'s' if n != 1 else ''}): no claim until {n_required} seeds"
+    if ci[0] > 0 and all(d > 0 for d in per_seed):
+        return "change helps"
+    if ci[1] < 0 and all(d < 0 for d in per_seed):
+        return "change hurts"
+    return "no demonstrated difference"
+
+
+def _final_side(root, name):
+    """Final-epoch numbers of one run for a side-by-side table. Threshold metrics use the validation threshold."""
+    res = _res(root, name)
+    final, last = res["final_epoch"], curve_rows(res)[-1]
+    thr = final.get("at_val_threshold") or {}
+    return {"auroc": final["auroc"], "acc_at_0": final["acc_at_0"], "acc_at_val_threshold": thr.get("acc"),
+            "train_loss": last["train_loss"], "val_auroc": last["val_auroc"], "val_loss": last["val_loss"]}
+
+
+def compare_recipe(base_root, base_names, new_root, new_names, n_boot=1000):
+    """Baseline vs one-factor change, seed by seed: final-epoch test AUROC with a paired bootstrap on the shared test
+    images (the primary result), plus secondary side-by-side means. Recall is at logit 0."""
+    assert len(base_names) == len(new_names)
+    a, b, y0, idx0 = [], [], None, None
+    fake = {"baseline": [], "change": []}
+    real = {"baseline": [], "change": []}
+    for bn, nn in zip(base_names, new_names):
+        assert _res(base_root, bn)["config"]["seed"] == _res(new_root, nn)["config"]["seed"], "seeds do not line up"
+        for side, root, name, out in (("baseline", base_root, bn, a), ("change", new_root, nn, b)):
+            z = np.load(os.path.join(str(root), name, "predictions.npz"))
+            if y0 is None:
+                y0, idx0 = z["labels"], z["indices"]
+            assert np.array_equal(z["labels"], y0) and np.array_equal(z["indices"], idx0), f"{name}: other test images"
+            lg = z["final_logits"]
+            out.append(lg)
+            fake[side].append(float((lg[y0 == 1] > 0).mean()))
+            real[side].append(float((lg[y0 == 0] <= 0).mean()))
+    sides = {"baseline": [_final_side(base_root, n) for n in base_names],
+             "change": [_final_side(new_root, n) for n in new_names]}
+    means = {}
+    for side, rows in sides.items():
+        means[side] = {k: (None if any(r[k] is None for r in rows) else float(np.mean([r[k] for r in rows])))
+                       for k in rows[0]}
+        means[side]["fake_recall_at_0"] = float(np.mean(fake[side]))
+        means[side]["real_recall_at_0"] = float(np.mean(real[side]))
+    per_seed = [sides["change"][i]["auroc"] - sides["baseline"][i]["auroc"] for i in range(len(a))]
+    pooled = paired_auroc_delta(y0, np.stack(b), np.stack(a), n_boot=n_boot)
+    return {"baseline_runs": list(base_names), "change_runs": list(new_names), "means": means,
+            "per_seed_delta": per_seed, "mean_delta": pooled["delta_auroc"], "ci95": pooled["ci95"],
+            "verdict": recipe_verdict(per_seed, pooled["ci95"])}
+
+
+def format_recipe(c):
+    L = [f"{'final epoch, mean over seeds':<30}{'baseline':>10}{'change':>10}"]
+    for k in c["means"]["baseline"]:
+        u, v = c["means"]["baseline"][k], c["means"]["change"][k]
+        fmt = lambda x: f"{x:>10.4f}" if x is not None else f"{'n/a':>10}"
+        L.append(f"{k:<30}{fmt(u)}{fmt(v)}")
+    L.append("test AUROC, change minus baseline: {:+.4f} [{:+.4f}, {:+.4f}], per seed {} -> {}".format(
+        c["mean_delta"], *c["ci95"], ["{:+.4f}".format(x) for x in c["per_seed_delta"]], c["verdict"]))
+    return "\n".join(L)
+
+
 def log_rows(root, names, fold, protocol, first_id, change):
     """Markdown rows for docs/experiment_log.md: final epoch is the headline; the selected epoch goes in the notes."""
     out = []

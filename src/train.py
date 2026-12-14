@@ -72,6 +72,7 @@ class TrainConfig:
     split: str = "v1"                   # "v1" = splits/ (random in-distribution val); "v2" = splits_v2/ (whole-generator val)
     select_tol: float = None            # None: secondary epoch = strict val-AUROC maximum (v1); float: earliest epoch
     #                                     within tol of the maximum (D026). A float also keeps one checkpoint per epoch.
+    augment: str = "none"               # training-only image augmentation (src/augment.py): "none" | "aug1" (D029)
     # operational: allowed to differ between a run and its resume
     ckpt_every: int = 100
     log_every: int = 25
@@ -160,10 +161,11 @@ class EpochSeeded(Dataset):
         return self.base[j]
 
 
-def build_datasets(manifest, hf_train, hf_val, protocol, seed):
-    """(train: EpochSeeded with flip, val, test). Val/test have no augmentation."""
+def build_datasets(manifest, hf_train, hf_val, protocol, seed, augment="none"):
+    """(train: EpochSeeded with flip and `augment`, val, test). Val/test have no augmentation."""
     from src.data import ManifestDataset
-    tr = EpochSeeded(ManifestDataset(manifest, "train", hf_train, hf_val, protocol=protocol, train=True), seed)
+    tr = EpochSeeded(ManifestDataset(manifest, "train", hf_train, hf_val, protocol=protocol, train=True,
+                                 augment=augment), seed)
     va = ManifestDataset(manifest, "val", hf_train, hf_val, protocol=protocol, train=False)
     te = ManifestDataset(manifest, "test", hf_train, hf_val, protocol=protocol, train=False)
     return tr, va, te
@@ -202,6 +204,8 @@ class Trainer:
         self.model = model.to(self.device)
         self.train_ds = train_ds if isinstance(train_ds, EpochSeeded) else EpochSeeded(train_ds, cfg.seed)
         self.val_ds = val_ds
+        ds_aug = getattr(self.train_ds.base, "augment", "none")      # the config must describe what is really trained on
+        assert ds_aug == cfg.augment, f"training dataset has augment={ds_aug!r}, config says {cfg.augment!r}"
         self.use_amp = bool(cfg.amp and self.device.type == "cuda")
         self.groups = param_groups(model, cfg)
         self.params = [p for g in self.groups for p in g["params"]]

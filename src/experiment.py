@@ -49,8 +49,13 @@ def v2_config(arm="plain", seed=0, **overrides):
 
 
 def run_name(cfg):
-    base = f"{cfg.fold.lower()}_{cfg.protocol}_{cfg.arm}_seed{cfg.seed}"
-    return base if cfg.split == "v1" else f"{cfg.fold.lower()}_{cfg.protocol}_{cfg.split}_{cfg.arm}_seed{cfg.seed}"
+    """Folder name of a run. Settings that are off by default add nothing, so older run folders keep their names."""
+    parts = [cfg.fold.lower(), cfg.protocol]
+    if cfg.split != "v1":
+        parts.append(cfg.split)
+    if cfg.augment != "none":
+        parts.append(cfg.augment)
+    return "_".join(parts + [cfg.arm, f"seed{cfg.seed}"])
 
 
 def check_matched(a, b):
@@ -354,15 +359,17 @@ def export(root, dest, seeds=(0,), fold=M9_BASE["fold"], protocol=M9_BASE["proto
                     out.append(f"{name}/{fn}")
     return out
 
-def v2_gate(root, seeds=(0, 1, 2), fold=M9_BASE["fold"], protocol=M9_BASE["protocol"], val_generator="VQDM"):
-    """v2 phase 3: every seed finished with exactly the v2 config on splits_v2. Raises if not; returns per-run facts."""
+def v2_gate(root, seeds=(0, 1, 2), fold=M9_BASE["fold"], protocol=M9_BASE["protocol"], val_generator="VQDM",
+            augment="none", milestone="M10 phase 3 (v2 baseline)"):
+    """Every seed finished with exactly the v2 config on splits_v2 (plus `augment` for a recipe run). Raises if not;
+    returns per-run facts."""
     runs = {}
     for s in seeds:
-        cfg = v2_config("plain", s, fold=fold, protocol=protocol)
+        cfg = v2_config("plain", s, fold=fold, protocol=protocol, augment=augment)
         path = os.path.join(str(root), run_name(cfg), "results.json")
         assert os.path.exists(path), f"missing {path}"
         res = _read_json(path)
-        assert _science(res["config"]) == science_config(cfg), f"{path}: config is not the v2 config"
+        assert _science(res["config"]) == science_config(cfg), f"{path}: config is not the expected v2 config"
         assert res["epochs_done"] == cfg.epochs, f"{path}: {res['epochs_done']} epochs, expected {cfg.epochs}"
         meta = res.get("meta") or {}
         assert meta.get("split_version") == "v2" and meta.get("val_generator") == val_generator, \
@@ -372,4 +379,4 @@ def v2_gate(root, seeds=(0, 1, 2), fold=M9_BASE["fold"], protocol=M9_BASE["proto
                                "skipped_steps": res["skipped_steps"], "nonfinite_steps": res["nonfinite_steps"],
                                "test_auroc": res["final_epoch"]["auroc"], "selected_epoch": res["selection"]["epoch"],
                                "manifest_sha256": meta.get("manifest_sha256")}
-    return {"milestone": "M10 phase 3 (v2 baseline)", "runs": runs, "gate": "PASS"}
+    return {"milestone": milestone, "runs": runs, "gate": "PASS"}
