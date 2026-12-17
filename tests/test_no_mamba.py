@@ -18,45 +18,45 @@ def test_output_shape():
 
     out = model(x)
 
-assert out["logit"].shape == (2,)
-    assert out["pooled"].shape == (2, 24)
+    assert out["logit"].shape == (2,)
+        assert out["pooled"].shape == (2, 24)
 
 def test_no_mamba_or_concept_modules():
     model = build_model()
 
-assert not hasattr(model, "mamba")
-    assert not hasattr(model, "front")
-    assert not hasattr(model, "head")
+    assert not hasattr(model, "mamba")
+        assert not hasattr(model, "front")
+        assert not hasattr(model, "head")
 
-assert not any(
-        "mamba" in name.lower()
-        or "concept" in name.lower()
-        for name, _ in model.named_parameters()
+    assert not any(
+            "mamba" in name.lower()
+            or "concept" in name.lower()
+            for name, _ in model.named_parameters()
     )
 
 def test_only_trainable_parameters_are_saved():
     model = build_model()
     state = model.trainable_state_dict()
 
-assert state
-    assert all(
-        "lora_" in key or not key.startswith("backbone.m.")
-        for key in state
-    )
+    assert state
+        assert all(
+            "lora_" in key or not key.startswith("backbone.m.")
+            for key in state
+        )
 
 def test_checkpoint_round_trip():
     model = build_model()
     state = model.trainable_state_dict()
 
-restored = build_model()
+    restored = build_model()
     restored.load_trainable_state_dict(state)
 
     x = torch.randn(2, 3, 32, 32)
 
-model.eval()
+    model.eval()
     restored.eval()
 
-with torch.no_grad():
+    with torch.no_grad():
         a = model(x)["logit"]
         b = restored(x)["logit"]
 
@@ -65,30 +65,30 @@ with torch.no_grad():
 def test_frozen_clip_stays_frozen():
     model = build_model()
 
-assert all(
-        not p.requires_grad
-        for p in model.backbone.m.parameters()
-    )
+    assert all(
+            not p.requires_grad
+            for p in model.backbone.m.parameters()
+        )
 
-assert all(
-        p.requires_grad
-        for p in model.fusion.parameters()
-    )
+    assert all(
+            p.requires_grad
+            for p in model.fusion.parameters()
+        )
 
-assert all(
-        p.requires_grad
-        for p in model.classifier.parameters()
-    )
+    assert all(
+            p.requires_grad
+            for p in model.classifier.parameters()
+        )
 
 def test_parameter_report():
     model = build_model()
     report = model.param_report()
 
-assert report["mamba"] == 0
-    assert report["gates"] == 0
-    assert report["concepts"] == 0
-    assert report["trainable"] == (
-        report["lora"]
-        + report["fusion"]
-        + report["classifier"]
-    )
+    assert report["mamba"] == 0
+        assert report["gates"] == 0
+        assert report["concepts"] == 0
+        assert report["trainable"] == (
+            report["lora"]
+            + report["fusion"]
+            + report["classifier"]
+        )
