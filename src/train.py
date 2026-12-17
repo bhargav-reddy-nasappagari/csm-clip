@@ -257,16 +257,69 @@ class Trainer:
             g["lr"] = g["lr_base"] * m
         return m
 
+    
     @torch.no_grad()
     def _diagnostics(self, out):
-        fe = self.model.front
-        d = {"alpha": affinity_stats(out["alpha"]),
-             "readout": readout_diagnostics({k: out[k] for k in ("logit", "scores", "pi")}, polarity=CONCEPT_POLARITY),
-             "mix_weights": fe.fusion.mix_weights().tolist(),
-             "affinity_scale": float(fe.affinity.log_scale.clamp(max=fe.affinity.max_log_scale).exp())}
-        if self.model.arm == "steered":
-            d["gates"] = gate_stats(self.model.mamba)
+        model = self.model
+
+        if getattr(model, "arm", None) == "no_mamba":
+            pooled = out["pooled"].float()
+
+            return {
+                "architecture": "no_mamba",
+                "pooled_norm_mean": float(
+                    pooled.norm(dim=-1).mean()
+                ),
+                "fusion_weights": (
+                    model.fusion.mix_weights().tolist()
+                ),
+            }
+
+        fe = model.front
+
+        d = {
+            "alpha": affinity_stats(out["alpha"]),
+            "readout": readout_diagnostics(
+                {
+                    k: out[k]
+                    for k in ("logit", "scores", "pi")
+                },
+                polarity=CONCEPT_POLARITY,
+            ),
+            "mix_weights": fe.fusion.mix_weights().tolist(),
+            "affinity_scale": float(
+                fe.affinity.log_scale
+                .clamp(max=fe.affinity.max_log_scale)
+                .exp()
+            ),
+        }
+
+        if model.arm == "steered":
+            d["gates"] = gate_stats(model.mamba)
+
         return d
+
+    
+    def make_no_mamba_model(
+        vision_model,
+        cfg,
+        taps=(16, 24),
+        d_in=1024,
+        d=384,
+    ):
+        from src.no_mamba import NoMambaDetector
+
+        return NoMambaDetector(
+            vision_model,
+            taps=taps,
+            lora_r=cfg.lora_r,
+            lora_alpha=cfg.lora_alpha,
+            d_in=d_in,
+            d=d,
+            seed=cfg.seed,
+        )
+
+
 
     def train_step(self, x, y, want_diag=False):
         cfg = self.cfg

@@ -12,8 +12,8 @@ from src import v2_baseline as B
 from src.augment import augment
 from src.data import ManifestDataset, preprocess
 from src.train import TrainConfig, Trainer, with_defaults
-from tests.test_train import Fake, cfg, model_for
-from tests.test_v2_baseline import make_run
+from test_train import Fake, cfg, model_for
+from test_v2_baseline import make_run
 
 
 def image(seed=0, size=400):

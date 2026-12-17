@@ -48,6 +48,20 @@ def v2_config(arm="plain", seed=0, **overrides):
     return TrainConfig(arm=arm, seed=seed, **{**M9_BASE, "split": "v2", "select_tol": V2_SELECT_TOL, **overrides})
 
 
+def no_mamba_config(seed=0, **overrides):
+    return TrainConfig(
+        arm="no_mamba",
+        seed=seed,
+        **{
+            **M9_BASE,
+            "split": "v2",
+            "select_tol": V2_SELECT_TOL,
+            "augment": "none",
+            **overrides,
+        },
+    )
+
+
 def run_name(cfg):
     """Folder name of a run. Settings that are off by default add nothing, so older run folders keep their names."""
     parts = [cfg.fold.lower(), cfg.protocol]
@@ -106,6 +120,29 @@ def val_diagnostics(model, ds, batch_size=16, device="cuda", amp=True, num_worke
     gate deviation: |g - 1| on real tokens, per block and per part (dt, B, C). 0 = identity, max possible 1.
     gates off: the same trained weights with identity gates. This is NOT the plain arm (which trained without gates);
     it measures how much the steered model's own output relies on steering."""
+
+
+    if getattr(model, "arm", None) == "no_mamba":
+        logits, y, _ = predict(
+            model,
+            ds,
+            batch_size,
+            device,
+            amp,
+            num_workers,
+        )
+
+        return {
+            "split": "val",
+            "arm": "no_mamba",
+            "n": int(len(y)),
+            "auroc": float(roc_auc_score(y, logits)),
+            "architecture": "global_average_pooling_linear",
+            "fusion_weights": (
+                model.fusion.mix_weights().tolist()
+            ),
+        }
+
     model.eval()
     dev = torch.device(device)
     use_amp = bool(amp and dev.type == "cuda")
