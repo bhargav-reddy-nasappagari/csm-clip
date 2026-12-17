@@ -27,7 +27,7 @@ from torch.utils.data import DataLoader
 from src.concepts import CONCEPT_POLARITY
 from src.fusion import affinity_stats
 from src.readout import readout_diagnostics
-from src.train import TrainConfig, Trainer, final_test, git_commit, science_config, with_defaults
+from src.train import TrainConfig, Trainer, final_test, git_commit, predict, science_config, with_defaults
 
 ARM_ORDER = ("steered", "plain")
 M9_BASE = dict(fold="Midjourney", protocol="controlled", epochs=5, batch_size=8,
