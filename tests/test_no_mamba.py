@@ -19,19 +19,19 @@ def test_output_shape():
     out = model(x)
 
     assert out["logit"].shape == (2,)
-        assert out["pooled"].shape == (2, 24)
+    assert out["pooled"].shape == (2, 24)
 
 def test_no_mamba_or_concept_modules():
     model = build_model()
 
     assert not hasattr(model, "mamba")
-        assert not hasattr(model, "front")
-        assert not hasattr(model, "head")
+    assert not hasattr(model, "front")
+    assert not hasattr(model, "head")
 
     assert not any(
-            "mamba" in name.lower()
-            or "concept" in name.lower()
-            for name, _ in model.named_parameters()
+        "mamba" in name.lower()
+        or "concept" in name.lower()
+        for name, _ in model.named_parameters()
     )
 
 def test_only_trainable_parameters_are_saved():
@@ -39,10 +39,10 @@ def test_only_trainable_parameters_are_saved():
     state = model.trainable_state_dict()
 
     assert state
-        assert all(
-            "lora_" in key or not key.startswith("backbone.m.")
-            for key in state
-        )
+    assert all(
+        "lora_" in key or not key.startswith("backbone.m.")
+        for key in state
+    )
 
 def test_checkpoint_round_trip():
     model = build_model()
@@ -85,10 +85,10 @@ def test_parameter_report():
     report = model.param_report()
 
     assert report["mamba"] == 0
-        assert report["gates"] == 0
-        assert report["concepts"] == 0
-        assert report["trainable"] == (
-            report["lora"]
-            + report["fusion"]
-            + report["classifier"]
-        )
+    assert report["gates"] == 0
+    assert report["concepts"] == 0
+    assert report["trainable"] == (
+        report["lora"]
+        + report["fusion"]
+        + report["classifier"]
+    )
