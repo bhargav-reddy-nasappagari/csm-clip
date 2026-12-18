@@ -65,10 +65,11 @@ def test_checkpoint_round_trip():
 def test_frozen_clip_stays_frozen():
     model = build_model()
 
-    assert all(
-            not p.requires_grad
-            for p in model.backbone.m.parameters()
-        )
+     for name, p in model.backbone.m.named_parameters():
+        if "lora_" in name:
+            assert p.requires_grad, f"LoRA parameter unexpectedly frozen: {name}"
+        else:
+            assert not p.requires_grad, f"Base CLIP parameter unexpectedly trainable: {name}"
 
     assert all(
             p.requires_grad
