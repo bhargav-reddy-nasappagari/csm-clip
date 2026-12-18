@@ -1,7 +1,7 @@
 import torch
 
 from src.no_mamba import NoMambaDetector
-from tests.test_train import tiny_clip
+from test_train import tiny_clip
 
 def build_model():
     return NoMambaDetector(
