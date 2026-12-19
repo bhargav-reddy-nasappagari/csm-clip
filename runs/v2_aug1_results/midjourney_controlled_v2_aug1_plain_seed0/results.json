@@ -1,0 +1,172 @@
+{
+ "run_id": "midjourney_controlled_v2_aug1_plain_seed0",
+ "git_commit": "33d7dfa",
+ "config": {
+  "fold": "Midjourney",
+  "arm": "plain",
+  "protocol": "controlled",
+  "seed": 0,
+  "epochs": 5,
+  "batch_size": 8,
+  "lr_lora": 0.0001,
+  "lr_new": 0.0003,
+  "lr_gate": null,
+  "weight_decay": 0.01,
+  "warmup_frac": 0.05,
+  "min_lr_mult": 0.1,
+  "schedule": "cosine",
+  "grad_clip": 1.0,
+  "amp": true,
+  "lora_r": 8,
+  "lora_alpha": 16.0,
+  "mamba_chunk": 8,
+  "mamba_checkpoint": false,
+  "split": "v2",
+  "select_tol": 0.005,
+  "augment": "aug1",
+  "ckpt_every": 100,
+  "log_every": 25,
+  "diag_every": 100,
+  "num_workers": 2,
+  "max_consecutive_nonfinite": 10
+ },
+ "epochs_done": 5,
+ "skipped_steps": 4,
+ "nonfinite_steps": 0,
+ "history": [
+  {
+   "epoch": 1,
+   "step": 375,
+   "train_loss": 0.5027171569721153,
+   "val_auroc": 0.9683666666666666,
+   "val_loss": 0.23583466256517202,
+   "val_auroc_ci95": [
+    0.9571324999999999,
+    0.9788447222222222
+   ],
+   "val_acc_at_0": 0.9083333333333333,
+   "val_real_recall": 0.8933333333333333,
+   "val_fake_recall": 0.9233333333333333
+  },
+  {
+   "epoch": 2,
+   "step": 750,
+   "train_loss": 0.21924292438452053,
+   "val_auroc": 0.9744666666666667,
+   "val_loss": 0.3110497240084545,
+   "val_auroc_ci95": [
+    0.9644102777777778,
+    0.9838236111111112
+   ],
+   "val_acc_at_0": 0.905,
+   "val_real_recall": 0.95,
+   "val_fake_recall": 0.86
+  },
+  {
+   "epoch": 3,
+   "step": 1125,
+   "train_loss": 0.14664658464922467,
+   "val_auroc": 0.984388888888889,
+   "val_loss": 0.3795445285943196,
+   "val_auroc_ci95": [
+    0.9770552777777778,
+    0.9906891666666666
+   ],
+   "val_acc_at_0": 0.9083333333333333,
+   "val_real_recall": 0.98,
+   "val_fake_recall": 0.8366666666666667
+  },
+  {
+   "epoch": 4,
+   "step": 1500,
+   "train_loss": 0.09088191485612,
+   "val_auroc": 0.9868444444444444,
+   "val_loss": 0.2364691073700526,
+   "val_auroc_ci95": [
+    0.9810536111111111,
+    0.9926888888888888
+   ],
+   "val_acc_at_0": 0.9366666666666666,
+   "val_real_recall": 0.96,
+   "val_fake_recall": 0.9133333333333333
+  },
+  {
+   "epoch": 5,
+   "step": 1875,
+   "train_loss": 0.05302539852028928,
+   "val_auroc": 0.9864888888888889,
+   "val_loss": 0.3052955146274103,
+   "val_auroc_ci95": [
+    0.980366111111111,
+    0.9922019444444445
+   ],
+   "val_acc_at_0": 0.9266666666666666,
+   "val_real_recall": 0.9666666666666667,
+   "val_fake_recall": 0.8866666666666667
+  }
+ ],
+ "final_epoch": {
+  "epoch": 5,
+  "auroc": 0.9063240000000001,
+  "auroc_ci95": [
+   0.8877640243152806,
+   0.9237625685984726
+  ],
+  "ap": 0.8974940771466787,
+  "acc_at_0": 0.701,
+  "n": 1000,
+  "at_val_threshold": {
+   "acc": 0.772,
+   "real_recall": 0.93,
+   "fake_recall": 0.614,
+   "balanced_acc": 0.772,
+   "threshold": -4.627436637878418,
+   "val": {
+    "acc": 0.94,
+    "real_recall": 0.91,
+    "fake_recall": 0.97,
+    "balanced_acc": 0.94
+   }
+  }
+ },
+ "meta": {
+  "split_version": "v2",
+  "val_generator": "VQDM",
+  "manifest_file": "splits_v2/midjourney.json",
+  "manifest_sha256": "3f2889d8fbd2de3aad05d091f7b69c231731cbb24495837b30c682e7510f03cf",
+  "test_sha256": "4f9c618468065463342b8c923fc22177bb80004ebb03356a6faccb429544913d"
+ },
+ "best_val_epoch": {
+  "epoch": 3,
+  "val_auroc": 0.984388888888889,
+  "auroc": 0.886616,
+  "auroc_ci95": [
+   0.8656239887420517,
+   0.905746417308019
+  ],
+  "ap": 0.8788160722066979,
+  "acc_at_0": 0.651,
+  "n": 1000,
+  "at_val_threshold": {
+   "acc": 0.744,
+   "real_recall": 0.946,
+   "fake_recall": 0.542,
+   "balanced_acc": 0.744,
+   "threshold": -4.4916605949401855,
+   "val": {
+    "acc": 0.9316666666666666,
+    "real_recall": 0.9233333333333333,
+    "fake_recall": 0.94,
+    "balanced_acc": 0.9316666666666666
+   }
+  }
+ },
+ "selection": {
+  "rule": "earliest epoch within tol of the maximum val AUROC (D026)",
+  "tol": 0.005,
+  "epoch": 3,
+  "val_auroc": 0.984388888888889,
+  "val_auroc_max": 0.9868444444444444,
+  "val_auroc_max_epoch": 4
+ }
+}

@@ -1,0 +1,172 @@
+{
+ "run_id": "midjourney_controlled_v2_no_mamba_seed0",
+ "git_commit": "92f12ef",
+ "config": {
+  "fold": "Midjourney",
+  "arm": "no_mamba",
+  "protocol": "controlled",
+  "seed": 0,
+  "epochs": 5,
+  "batch_size": 8,
+  "lr_lora": 0.0001,
+  "lr_new": 0.0003,
+  "lr_gate": null,
+  "weight_decay": 0.01,
+  "warmup_frac": 0.05,
+  "min_lr_mult": 0.1,
+  "schedule": "cosine",
+  "grad_clip": 1.0,
+  "amp": true,
+  "lora_r": 8,
+  "lora_alpha": 16.0,
+  "mamba_chunk": 8,
+  "mamba_checkpoint": false,
+  "split": "v2",
+  "select_tol": 0.005,
+  "augment": "none",
+  "ckpt_every": 100,
+  "log_every": 25,
+  "diag_every": 100,
+  "num_workers": 2,
+  "max_consecutive_nonfinite": 10
+ },
+ "epochs_done": 5,
+ "skipped_steps": 5,
+ "nonfinite_steps": 0,
+ "history": [
+  {
+   "epoch": 1,
+   "step": 375,
+   "train_loss": 0.3290274585553755,
+   "val_auroc": 0.9478777777777778,
+   "val_loss": 0.48011293253590265,
+   "val_auroc_ci95": [
+    0.9309997222222223,
+    0.9628380555555557
+   ],
+   "val_acc_at_0": 0.8533333333333334,
+   "val_real_recall": 0.9066666666666666,
+   "val_fake_recall": 0.8
+  },
+  {
+   "epoch": 2,
+   "step": 750,
+   "train_loss": 0.07093915812672202,
+   "val_auroc": 0.9592111111111111,
+   "val_loss": 0.7868692638436842,
+   "val_auroc_ci95": [
+    0.9438969444444444,
+    0.9717680555555556
+   ],
+   "val_acc_at_0": 0.815,
+   "val_real_recall": 0.9666666666666667,
+   "val_fake_recall": 0.6633333333333333
+  },
+  {
+   "epoch": 3,
+   "step": 1125,
+   "train_loss": 0.02090859866833527,
+   "val_auroc": 0.9529444444444445,
+   "val_loss": 1.1307127559964483,
+   "val_auroc_ci95": [
+    0.935601388888889,
+    0.9669594444444445
+   ],
+   "val_acc_at_0": 0.8183333333333334,
+   "val_real_recall": 0.9566666666666667,
+   "val_fake_recall": 0.68
+  },
+  {
+   "epoch": 4,
+   "step": 1500,
+   "train_loss": 0.0038565867188590872,
+   "val_auroc": 0.9511777777777779,
+   "val_loss": 1.5836396339010215,
+   "val_auroc_ci95": [
+    0.9337552777777778,
+    0.9652249999999999
+   ],
+   "val_acc_at_0": 0.815,
+   "val_real_recall": 0.9633333333333334,
+   "val_fake_recall": 0.6666666666666666
+  },
+  {
+   "epoch": 5,
+   "step": 1875,
+   "train_loss": 0.0022631913647552957,
+   "val_auroc": 0.9525222222222223,
+   "val_loss": 1.6016828818506004,
+   "val_auroc_ci95": [
+    0.9357544444444444,
+    0.9663119444444445
+   ],
+   "val_acc_at_0": 0.8116666666666666,
+   "val_real_recall": 0.9666666666666667,
+   "val_fake_recall": 0.6566666666666666
+  }
+ ],
+ "final_epoch": {
+  "epoch": 5,
+  "auroc": 0.9107,
+  "auroc_ci95": [
+   0.8930482752663507,
+   0.9279567597434996
+  ],
+  "ap": 0.8939062809477529,
+  "acc_at_0": 0.714,
+  "n": 1000,
+  "at_val_threshold": {
+   "acc": 0.812,
+   "real_recall": 0.92,
+   "fake_recall": 0.704,
+   "balanced_acc": 0.812,
+   "threshold": -9.972804069519043,
+   "val": {
+    "acc": 0.8833333333333333,
+    "real_recall": 0.9,
+    "fake_recall": 0.8666666666666667,
+    "balanced_acc": 0.8833333333333333
+   }
+  }
+ },
+ "meta": {
+  "split_version": "v2",
+  "val_generator": "VQDM",
+  "manifest_file": "splits_v2/midjourney.json",
+  "manifest_sha256": "3f2889d8fbd2de3aad05d091f7b69c231731cbb24495837b30c682e7510f03cf",
+  "test_sha256": "4f9c618468065463342b8c923fc22177bb80004ebb03356a6faccb429544913d"
+ },
+ "best_val_epoch": {
+  "epoch": 2,
+  "val_auroc": 0.9592111111111111,
+  "auroc": 0.904864,
+  "auroc_ci95": [
+   0.8856106934359695,
+   0.9219410815440776
+  ],
+  "ap": 0.8854700948535453,
+  "acc_at_0": 0.7,
+  "n": 1000,
+  "at_val_threshold": {
+   "acc": 0.813,
+   "real_recall": 0.884,
+   "fake_recall": 0.742,
+   "balanced_acc": 0.813,
+   "threshold": -5.893855571746826,
+   "val": {
+    "acc": 0.8916666666666667,
+    "real_recall": 0.8666666666666667,
+    "fake_recall": 0.9166666666666666,
+    "balanced_acc": 0.8916666666666666
+   }
+  }
+ },
+ "selection": {
+  "rule": "earliest epoch within tol of the maximum val AUROC (D026)",
+  "tol": 0.005,
+  "epoch": 2,
+  "val_auroc": 0.9592111111111111,
+  "val_auroc_max": 0.9592111111111111,
+  "val_auroc_max_epoch": 2
+ }
+}

@@ -1,0 +1,3 @@
+| R016 | 2026-12-14 | 33d7dfa | Midjourney | controlled | plain | 0 | 5 | v2 baseline + aug1 training augmentation (D029); plain arm | 0.9063 [0.8878, 0.9238] | 0.8975 | skipped 4, nonfinite 0; val-selected epoch 3 (val 0.9844): test 0.8866 |
+| R017 | 2026-12-14 | 33d7dfa | Midjourney | controlled | plain | 1 | 5 | v2 baseline + aug1 training augmentation (D029); plain arm | 0.8962 [0.8758, 0.9146] | 0.8881 | skipped 4, nonfinite 0; val-selected epoch 3 (val 0.9817): test 0.8843 |
+| R018 | 2026-12-14 | 33d7dfa | Midjourney | controlled | plain | 2 | 5 | v2 baseline + aug1 training augmentation (D029); plain arm | 0.8976 [0.8786, 0.9167] | 0.8935 | skipped 5, nonfinite 0; val-selected epoch 3 (val 0.9775): test 0.8934 |

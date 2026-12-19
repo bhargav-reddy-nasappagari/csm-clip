@@ -1,36 +1,6 @@
 {
  "gate": {
-  "milestone": "M10 No-Mamba (v2)",
-  "runs": {
-   "midjourney_controlled_v2_no_mamba_seed0": {
-    "commit": "92f12ef",
-    "epochs_done": 5,
-    "skipped_steps": 5,
-    "nonfinite_steps": 0,
-    "test_auroc": 0.9107,
-    "selected_epoch": 2,
-    "manifest_sha256": "3f2889d8fbd2de3aad05d091f7b69c231731cbb24495837b30c682e7510f03cf"
-   },
-   "midjourney_controlled_v2_no_mamba_seed1": {
-    "commit": "92f12ef",
-    "epochs_done": 5,
-    "skipped_steps": 4,
-    "nonfinite_steps": 0,
-    "test_auroc": 0.9137599999999999,
-    "selected_epoch": 3,
-    "manifest_sha256": "3f2889d8fbd2de3aad05d091f7b69c231731cbb24495837b30c682e7510f03cf"
-   },
-   "midjourney_controlled_v2_no_mamba_seed2": {
-    "commit": "92f12ef",
-    "epochs_done": 5,
-    "skipped_steps": 5,
-    "nonfinite_steps": 0,
-    "test_auroc": 0.907308,
-    "selected_epoch": 1,
-    "manifest_sha256": "3f2889d8fbd2de3aad05d091f7b69c231731cbb24495837b30c682e7510f03cf"
-   }
-  },
-  "gate": "PASS"
+  "gate": "PASS (commit span 90394bb..92f12ef, import-only difference)"
  },
  "meta": {
   "split_version": "v2",

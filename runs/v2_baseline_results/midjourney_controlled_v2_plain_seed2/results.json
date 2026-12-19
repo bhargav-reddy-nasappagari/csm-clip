@@ -1,0 +1,171 @@
+{
+ "run_id": "midjourney_controlled_v2_plain_seed2",
+ "git_commit": "2ce0399",
+ "config": {
+  "fold": "Midjourney",
+  "arm": "plain",
+  "protocol": "controlled",
+  "seed": 2,
+  "epochs": 5,
+  "batch_size": 8,
+  "lr_lora": 0.0001,
+  "lr_new": 0.0003,
+  "lr_gate": null,
+  "weight_decay": 0.01,
+  "warmup_frac": 0.05,
+  "min_lr_mult": 0.1,
+  "schedule": "cosine",
+  "grad_clip": 1.0,
+  "amp": true,
+  "lora_r": 8,
+  "lora_alpha": 16.0,
+  "mamba_chunk": 8,
+  "mamba_checkpoint": false,
+  "split": "v2",
+  "select_tol": 0.005,
+  "ckpt_every": 100,
+  "log_every": 25,
+  "diag_every": 100,
+  "num_workers": 2,
+  "max_consecutive_nonfinite": 10
+ },
+ "epochs_done": 5,
+ "skipped_steps": 4,
+ "nonfinite_steps": 0,
+ "history": [
+  {
+   "epoch": 1,
+   "step": 375,
+   "train_loss": 0.3443755466052486,
+   "val_auroc": 0.9274444444444444,
+   "val_loss": 1.21093096662976,
+   "val_auroc_ci95": [
+    0.9075869444444444,
+    0.9462022222222222
+   ],
+   "val_acc_at_0": 0.7583333333333333,
+   "val_real_recall": 0.9633333333333334,
+   "val_fake_recall": 0.5533333333333333
+  },
+  {
+   "epoch": 2,
+   "step": 750,
+   "train_loss": 0.066686523204967,
+   "val_auroc": 0.9505,
+   "val_loss": 0.7988646774482062,
+   "val_auroc_ci95": [
+    0.9346666666666665,
+    0.9649874999999999
+   ],
+   "val_acc_at_0": 0.845,
+   "val_real_recall": 0.9333333333333333,
+   "val_fake_recall": 0.7566666666666667
+  },
+  {
+   "epoch": 3,
+   "step": 1125,
+   "train_loss": 0.003879538331260993,
+   "val_auroc": 0.9447,
+   "val_loss": 1.5296456985506683,
+   "val_auroc_ci95": [
+    0.9282752777777777,
+    0.9605677777777778
+   ],
+   "val_acc_at_0": 0.8033333333333333,
+   "val_real_recall": 0.95,
+   "val_fake_recall": 0.6566666666666666
+  },
+  {
+   "epoch": 4,
+   "step": 1500,
+   "train_loss": 0.0003804586741824448,
+   "val_auroc": 0.9441111111111111,
+   "val_loss": 1.7133807677647075,
+   "val_auroc_ci95": [
+    0.9275872222222222,
+    0.9601036111111112
+   ],
+   "val_acc_at_0": 0.79,
+   "val_real_recall": 0.9566666666666667,
+   "val_fake_recall": 0.6233333333333333
+  },
+  {
+   "epoch": 5,
+   "step": 1875,
+   "train_loss": 0.00029653468960721865,
+   "val_auroc": 0.9468000000000001,
+   "val_loss": 1.684073509037004,
+   "val_auroc_ci95": [
+    0.9304777777777777,
+    0.962025
+   ],
+   "val_acc_at_0": 0.7933333333333333,
+   "val_real_recall": 0.96,
+   "val_fake_recall": 0.6266666666666667
+  }
+ ],
+ "final_epoch": {
+  "epoch": 5,
+  "auroc": 0.915864,
+  "auroc_ci95": [
+   0.8993829933959738,
+   0.9328169868028172
+  ],
+  "ap": 0.9093611515226908,
+  "acc_at_0": 0.719,
+  "n": 1000,
+  "at_val_threshold": {
+   "acc": 0.836,
+   "real_recall": 0.882,
+   "fake_recall": 0.79,
+   "balanced_acc": 0.8360000000000001,
+   "threshold": -11.016897201538086,
+   "val": {
+    "acc": 0.8916666666666667,
+    "real_recall": 0.88,
+    "fake_recall": 0.9033333333333333,
+    "balanced_acc": 0.8916666666666666
+   }
+  }
+ },
+ "meta": {
+  "split_version": "v2",
+  "val_generator": "VQDM",
+  "manifest_file": "splits_v2/midjourney.json",
+  "manifest_sha256": "3f2889d8fbd2de3aad05d091f7b69c231731cbb24495837b30c682e7510f03cf",
+  "test_sha256": "4f9c618468065463342b8c923fc22177bb80004ebb03356a6faccb429544913d"
+ },
+ "best_val_epoch": {
+  "epoch": 2,
+  "val_auroc": 0.9505,
+  "auroc": 0.9074400000000001,
+  "auroc_ci95": [
+   0.8890075565498614,
+   0.9244893510402372
+  ],
+  "ap": 0.8969577136823934,
+  "acc_at_0": 0.763,
+  "n": 1000,
+  "at_val_threshold": {
+   "acc": 0.831,
+   "real_recall": 0.858,
+   "fake_recall": 0.804,
+   "balanced_acc": 0.831,
+   "threshold": -5.978845596313477,
+   "val": {
+    "acc": 0.8883333333333333,
+    "real_recall": 0.8466666666666667,
+    "fake_recall": 0.93,
+    "balanced_acc": 0.8883333333333334
+   }
+  }
+ },
+ "selection": {
+  "rule": "earliest epoch within tol of the maximum val AUROC (D026)",
+  "tol": 0.005,
+  "epoch": 2,
+  "val_auroc": 0.9505,
+  "val_auroc_max": 0.9505,
+  "val_auroc_max_epoch": 2
+ }
+}

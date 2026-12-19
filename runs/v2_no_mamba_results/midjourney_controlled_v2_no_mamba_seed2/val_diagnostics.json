@@ -1,0 +1,11 @@
+{
+ "split": "val",
+ "arm": "no_mamba",
+ "n": 600,
+ "auroc": 0.9512555555555556,
+ "architecture": "global_average_pooling_linear",
+ "fusion_weights": [
+  0.4998623728752136,
+  0.5001376271247864
+ ]
+}

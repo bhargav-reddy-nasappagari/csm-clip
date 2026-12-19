@@ -1,0 +1,6 @@
+| R007 | 2026-11-29 | f06a745 | Midjourney | controlled | steered | 0 | 5 | none (M9 frozen config) | 0.8873 [0.8669, 0.9072] | 0.8661 | skipped 4, nonfinite 0; best-val epoch 3 (val 0.9984): test 0.8851 |
+| R008 | 2026-11-29 | f06a745 | Midjourney | controlled | plain | 0 | 5 | none (M9 frozen config) | 0.8896 [0.8689, 0.9088] | 0.8793 | skipped 4, nonfinite 0; best-val epoch 4 (val 0.9975): test 0.8907 |
+| R009 | 2026-12-02 | 78c20d0 | Midjourney | controlled | steered | 1 | 5 | none (M9 frozen config) | 0.8795 [0.8585, 0.9000] | 0.8557 | skipped 4, nonfinite 0; best-val epoch 5 (val 0.9976): test 0.8795 |
+| R010 | 2026-12-02 | 78c20d0 | Midjourney | controlled | plain | 1 | 5 | none (M9 frozen config) | 0.8752 [0.8541, 0.8952] | 0.8556 | skipped 4, nonfinite 0; best-val epoch 3 (val 0.9980): test 0.8811 |
+| R011 | 2026-12-02 | 78c20d0 | Midjourney | controlled | steered | 2 | 5 | none (M9 frozen config) | 0.8756 [0.8544, 0.8965] | 0.8598 | skipped 4, nonfinite 0; best-val epoch 3 (val 0.9973): test 0.8799 |
+| R012 | 2026-12-02 | 78c20d0 | Midjourney | controlled | plain | 2 | 5 | none (M9 frozen config) | 0.8822 [0.8620, 0.9022] | 0.8597 | skipped 4, nonfinite 0; best-val epoch 2 (val 0.9968): test 0.8769 |

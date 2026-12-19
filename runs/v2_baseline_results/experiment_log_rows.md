@@ -1,0 +1,3 @@
+| R013 | 2026-12-11 | 2ce0399 | Midjourney | controlled | plain | 0 | 5 | v2 split: 5-gen train, VQDM val (splits_v2); plain arm; select_tol 0.005 | 0.9217 [0.9062, 0.9373] | 0.9153 | skipped 4, nonfinite 0; val-selected epoch 2 (val 0.9331): test 0.9204 |
+| R014 | 2026-12-11 | 2ce0399 | Midjourney | controlled | plain | 1 | 5 | v2 split: 5-gen train, VQDM val (splits_v2); plain arm; select_tol 0.005 | 0.9201 [0.9037, 0.9366] | 0.9131 | skipped 4, nonfinite 0; val-selected epoch 3 (val 0.9428): test 0.9208 |
+| R015 | 2026-12-11 | 2ce0399 | Midjourney | controlled | plain | 2 | 5 | v2 split: 5-gen train, VQDM val (splits_v2); plain arm; select_tol 0.005 | 0.9159 [0.8994, 0.9328] | 0.9094 | skipped 4, nonfinite 0; val-selected epoch 2 (val 0.9505): test 0.9074 |
