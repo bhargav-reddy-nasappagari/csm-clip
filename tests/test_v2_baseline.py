@@ -112,3 +112,41 @@ def test_summary_carries_the_verdict(runs):
     d = B.summarize(root, names, n_boot=100)["aggregate"]["selected_minus_final"]
     assert d["verdict"] == "val-selected epoch helps"                     # synthetic selected logits are better in every seed
     assert d["verdict"] in B.format_summary(B.summarize(root, names, n_boot=50))
+
+def _as_arm(root, name, arm, commit="abc1234"):
+    p = os.path.join(root, name, "results.json")
+    r = json.load(open(p))
+    r["config"]["arm"], r["git_commit"] = arm, commit
+    r["config"]["epochs"] = r["epochs_done"]
+    r["meta"].update(manifest_sha256="m", test_sha256="t")
+    json.dump(r, open(p, "w"))
+
+
+def _pair(tmp_path, commit="abc1234"):
+    base, new = str(tmp_path / "base"), str(tmp_path / "new")
+    os.makedirs(base), os.makedirs(new)
+    bn = [make_run(base, s) for s in range(2)]
+    nn_ = [make_run(new, s) for s in range(2)]
+    for n in bn:
+        _as_arm(base, n, "plain")
+    for n in nn_:
+        _as_arm(new, n, "no_mamba", commit)
+    return base, bn, new, nn_
+
+
+def test_gate_passes_and_catches_problems(tmp_path):
+    base, bn, new, nn_ = _pair(tmp_path)
+    assert B.check_runs_against_baseline(new, nn_, base, bn)["gate"] == "PASS"
+    with pytest.raises(AssertionError, match="arm"):
+        B.check_runs_against_baseline(base, bn, base, bn)               # a plain run is not a no_mamba run
+    p = os.path.join(new, nn_[1], "results.json")
+    r = json.load(open(p))
+    r["git_commit"] = "other99"
+    json.dump(r, open(p, "w"))
+    with pytest.raises(AssertionError, match="several commits"):
+        B.check_runs_against_baseline(new, nn_, base, bn)
+    r["git_commit"] = "abc1234"
+    r["meta"]["manifest_sha256"] = "different"
+    json.dump(r, open(p, "w"))
+    with pytest.raises(AssertionError, match="manifest_sha256"):
+        B.check_runs_against_baseline(new, nn_, base, bn)

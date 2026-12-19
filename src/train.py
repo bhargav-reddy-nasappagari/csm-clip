@@ -299,28 +299,6 @@ class Trainer:
 
         return d
 
-    
-    def make_no_mamba_model(
-        vision_model,
-        cfg,
-        taps=(16, 24),
-        d_in=1024,
-        d=384,
-    ):
-        from src.no_mamba import NoMambaDetector
-
-        return NoMambaDetector(
-            vision_model,
-            taps=taps,
-            lora_r=cfg.lora_r,
-            lora_alpha=cfg.lora_alpha,
-            d_in=d_in,
-            d=d,
-            seed=cfg.seed,
-        )
-
-
-
     def train_step(self, x, y, want_diag=False):
         cfg = self.cfg
         self.model.train()

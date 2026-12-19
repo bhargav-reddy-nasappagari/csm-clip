@@ -205,3 +205,29 @@ def export_runs(root, dest, names):
                 shutil.copy(src, os.path.join(str(dest), name, fn))
                 out.append(f"{name}/{fn}")
     return out
+
+def check_runs_against_baseline(root, names, base_root, base_names, arm="no_mamba"):
+    """Gate for a one-factor change against the v2 baseline: finished, same arm/split/manifest/test images, one commit
+    for all runs, no non-finite steps. Raises AssertionError on the first problem; returns a small summary."""
+    assert len(names) == len(base_names)
+    commits, out = set(), []
+    for name, bname in zip(names, base_names):
+        r, b = _res(root, name), _res(base_root, bname)
+        assert r["config"]["arm"] == arm, f"{name}: arm {r['config']['arm']!r}"
+        assert r["config"]["seed"] == b["config"]["seed"], f"{name}: seed does not line up with {bname}"
+        assert r["epochs_done"] == r["config"]["epochs"] == b["config"]["epochs"], f"{name}: incomplete"
+        assert r["nonfinite_steps"] == 0, f"{name}: non-finite steps"
+        assert np.isfinite(r["final_epoch"]["auroc"]), f"{name}: non-finite AUROC"
+        for key in ("split_version", "val_generator", "manifest_sha256", "test_sha256"):
+            assert (r.get("meta") or {}).get(key) == (b.get("meta") or {}).get(key), f"{name}: meta {key} differs"
+        z, zb = (np.load(os.path.join(str(rt), n, "predictions.npz")) for rt, n in ((root, name), (base_root, bname)))
+        assert np.array_equal(z["indices"], zb["indices"]) and np.array_equal(z["labels"], zb["labels"]), \
+            f"{name}: test images differ from the baseline"
+        sessions = os.path.join(str(root), name, "sessions.jsonl")
+        if os.path.exists(sessions):
+            with open(sessions) as f:
+                commits |= {json.loads(line)["git_commit"] for line in f if line.strip()}
+        commits.add(r["git_commit"])
+        out.append({"run": name, "auroc": r["final_epoch"]["auroc"], "commit": r["git_commit"]})
+    assert len(commits) == 1, f"runs span several commits {sorted(commits)}: justify in the log or re-run"
+    return {"gate": "PASS", "commit": commits.pop(), "runs": out}
